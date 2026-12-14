@@ -25,16 +25,22 @@ function HeaderNavLink({
       href={item.href}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "relative block rounded-md px-3 py-2 text-sm transition-colors pointer-coarse:py-3",
+        "group relative block rounded-md px-3 py-2 text-sm transition-colors pointer-coarse:py-3",
         isActive
           ? "text-foreground"
           : "text-muted-foreground hover:text-foreground"
       )}
     >
       {item.label}
-      {isActive && (
-        <span className="absolute inset-x-3 -bottom-px h-px bg-brand" />
-      )}
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-x-3 -bottom-px h-px transition-transform duration-300 motion-reduce:transition-none",
+          isActive
+            ? "scale-x-100 bg-brand"
+            : "scale-x-0 bg-foreground/30 group-hover:scale-x-100"
+        )}
+      />
     </Link>
   );
 }

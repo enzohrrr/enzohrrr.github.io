@@ -78,13 +78,8 @@ export default function AboutPage() {
             <MdxContent source={getAboutBody()} />
           </RiseIn>
 
-          <Reveal>
-            <Timeline title="Experience" entries={EXPERIENCE} />
-          </Reveal>
-
-          <Reveal>
-            <Timeline title="Education" entries={EDUCATION} />
-          </Reveal>
+          <Timeline title="Experience" entries={EXPERIENCE} />
+          <Timeline title="Education" entries={EDUCATION} />
         </div>
 
         <aside className="lg:col-span-1">

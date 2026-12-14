@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { ProjectCard } from "@/components/projects/project-card";
 import type { Category } from "@/content-layer/schema";
@@ -103,8 +103,12 @@ export function ProjectsExplorer({
       </div>
 
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleProjects.map((project) => (
-          <div key={project.slug} className={cn(hasChangedFilter && "animate-crossfade")}>
+        {visibleProjects.map((project, index) => (
+          <div
+            key={project.slug}
+            className={cn(hasChangedFilter && "animate-crossfade stagger-delay")}
+            style={{ "--stagger-index": index } as CSSProperties}
+          >
             <ProjectCard project={project} titleTag="h2" isAboveFold />
           </div>
         ))}

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { Reveal } from "@/components/motion";
 import type { AdjacentProjects, ProjectMeta } from "@/content-layer/types";
 import { cn } from "@/lib/utils";
 
@@ -45,12 +46,14 @@ export function ProjectNav({
   if (!collection) return null;
 
   return (
-    <nav
-      aria-label={`More ${collection}`}
-      className="mt-16 grid grid-cols-1 gap-4 border-t pt-8 sm:grid-cols-2"
-    >
-      {previous && <AdjacentLink project={previous} direction="previous" />}
-      {next && <AdjacentLink project={next} direction="next" />}
-    </nav>
+    <Reveal className="mt-16">
+      <nav
+        aria-label={`More ${collection}`}
+        className="grid grid-cols-1 gap-4 border-t pt-8 sm:grid-cols-2"
+      >
+        {previous && <AdjacentLink project={previous} direction="previous" />}
+        {next && <AdjacentLink project={next} direction="next" />}
+      </nav>
+    </Reveal>
   );
 }

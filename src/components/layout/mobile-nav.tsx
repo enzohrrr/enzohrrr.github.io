@@ -3,7 +3,7 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { Logo } from "@/components/layout/logo";
 import { SocialLinks } from "@/components/layout/social-links";
@@ -49,11 +49,16 @@ export function MobileNav() {
 
         <nav aria-label="Mobile" className="px-2">
           <ul className="flex flex-col gap-1">
-            {NAVIGATION_ITEMS.map((item) => {
+            {NAVIGATION_ITEMS.map((item, index) => {
               const isActive = isNavigationItemActive(pathname, item.href);
+              const staggerStyle = { "--stagger-index": index } as CSSProperties;
 
               return (
-                <li key={item.href}>
+                <li
+                  key={item.href}
+                  className="animate-slide-in stagger-delay"
+                  style={staggerStyle}
+                >
                   <Link
                     href={item.href}
                     onClick={closeMenu}

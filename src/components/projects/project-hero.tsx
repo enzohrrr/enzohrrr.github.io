@@ -5,6 +5,7 @@ import type { ComponentType, SVGProps } from "react";
 import { AppLink } from "@/components/app-link";
 import { FabIcon, GithubIcon } from "@/components/brand-icons";
 import { Container } from "@/components/layout/container";
+import { ENTRANCE_STEP_MS, RiseIn } from "@/components/motion";
 import { ParallaxBanner } from "@/components/projects/parallax-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -74,43 +75,54 @@ export function ProjectHero({ project }: { project: Project }) {
           hasBanner ? "-mt-28 md:-mt-36" : "pt-28 md:pt-36"
         )}
       >
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="mb-6 text-muted-foreground"
-        >
-          <Link href={`/${project.collection}`}>
-            <ArrowLeft className="size-4" />
-            All {project.collection}
-          </Link>
-        </Button>
+        <RiseIn>
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="mb-6 text-muted-foreground"
+          >
+            <Link href={`/${project.collection}`}>
+              <ArrowLeft className="size-4 transition-transform motion-safe:group-hover/button:-translate-x-0.5" />
+              All {project.collection}
+            </Link>
+          </Button>
+        </RiseIn>
 
-        <div className="flex flex-wrap gap-1.5">
+        <RiseIn delayMs={ENTRANCE_STEP_MS} className="flex flex-wrap gap-1.5">
           {project.categories.map((category) => (
             <Badge key={category} variant="secondary" className="font-normal">
               {category}
             </Badge>
           ))}
-        </div>
+        </RiseIn>
 
-        <h1 className="mt-4 max-w-3xl text-balance text-4xl font-semibold tracking-tight md:text-5xl">
-          {project.title}
-        </h1>
+        <RiseIn delayMs={ENTRANCE_STEP_MS * 2}>
+          <h1 className="mt-4 max-w-3xl text-balance text-4xl font-semibold tracking-tight md:text-5xl">
+            {project.title}
+          </h1>
+        </RiseIn>
 
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-          {project.summary}
-        </p>
+        <RiseIn delayMs={ENTRANCE_STEP_MS * 3}>
+          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+            {project.summary}
+          </p>
+        </RiseIn>
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        <RiseIn
+          delayMs={ENTRANCE_STEP_MS * 4}
+          className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"
+        >
           <span className="text-foreground">{project.role}</span>
           <span aria-hidden className="hidden sm:inline">
             ·
           </span>
           <span className="font-mono">{displayedDate}</span>
-        </div>
+        </RiseIn>
 
-        <HeroLinks links={getHeroLinks(project.links)} />
+        <RiseIn delayMs={ENTRANCE_STEP_MS * 5}>
+          <HeroLinks links={getHeroLinks(project.links)} />
+        </RiseIn>
       </Container>
     </section>
   );

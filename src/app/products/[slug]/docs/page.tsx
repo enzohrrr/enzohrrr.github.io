@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import { FabIcon } from "@/components/brand-icons";
 import { Container } from "@/components/layout/container";
+import { ENTRANCE_STEP_MS, RiseIn } from "@/components/motion";
 import { PageHeader } from "@/components/page-header";
 import { Toc } from "@/components/projects/toc";
 import { Button } from "@/components/ui/button";
@@ -66,30 +67,36 @@ export default async function DocPage({ params }: PageProps) {
   return (
     <article className="pb-16">
       <Container className="pt-28 md:pt-36">
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="mb-6 text-muted-foreground"
-        >
-          <Link href={`/products/${doc.slug}`}>
-            <ArrowLeft className="size-4" />
-            Product page
-          </Link>
-        </Button>
+        <RiseIn>
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="mb-6 text-muted-foreground"
+          >
+            <Link href={`/products/${doc.slug}`}>
+              <ArrowLeft className="size-4 transition-transform motion-safe:group-hover/button:-translate-x-0.5" />
+              Product page
+            </Link>
+          </Button>
+        </RiseIn>
 
-        <DocHeader doc={doc} />
+        <RiseIn delayMs={ENTRANCE_STEP_MS}>
+          <DocHeader doc={doc} />
+        </RiseIn>
 
         {doc.image && (
-          <Image
-            src={doc.image.src}
-            alt={doc.image.alt}
-            width={doc.image.width}
-            height={doc.image.height}
-            preload
-            sizes={DOC_IMAGE_SIZES}
-            className="mt-12 h-auto w-full rounded-2xl border"
-          />
+          <RiseIn delayMs={ENTRANCE_STEP_MS * 2}>
+            <Image
+              src={doc.image.src}
+              alt={doc.image.alt}
+              width={doc.image.width}
+              height={doc.image.height}
+              preload
+              sizes={DOC_IMAGE_SIZES}
+              className="mt-12 h-auto w-full rounded-2xl border"
+            />
+          </RiseIn>
         )}
 
         <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-16">

@@ -10,7 +10,7 @@ export function ParallaxBanner({ src, alt }: { src: string; alt: string }) {
           fill
           preload
           sizes="100vw"
-          className="object-cover"
+          className="animate-banner-settle object-cover"
         />
       </div>
       <div className="absolute inset-0 bg-linear-to-t from-background via-background/70 to-background/20" />

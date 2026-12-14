@@ -14,7 +14,7 @@ function GameCover({ game }: { game: FavoriteGame }) {
           alt={`${game.title} key visual`}
           fill
           sizes={COVER_SIZES}
-          className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
+          className="object-cover transition-transform duration-(--duration-zoom) motion-safe:group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-linear-to-t from-background/70 via-transparent to-transparent" />
       </div>

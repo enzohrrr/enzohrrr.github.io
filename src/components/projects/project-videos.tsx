@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion";
 import type { ProjectVideo } from "@/content-layer/schema";
 
 function VideoPlayer({ video }: { video: ProjectVideo }) {
@@ -34,13 +35,15 @@ export function ProjectVideos({ videos }: { videos: ProjectVideo[] }) {
   if (videos.length === 0) return null;
 
   return (
-    <section>
-      <h2 className="section-title">Gameplay in motion</h2>
-      <div className="mt-6 space-y-10">
-        {videos.map((video) => (
-          <VideoPlayer key={video.src} video={video} />
-        ))}
-      </div>
-    </section>
+    <Reveal>
+      <section>
+        <h2 className="section-title">Gameplay in motion</h2>
+        <div className="mt-6 space-y-10">
+          {videos.map((video) => (
+            <VideoPlayer key={video.src} video={video} />
+          ))}
+        </div>
+      </section>
+    </Reveal>
   );
 }

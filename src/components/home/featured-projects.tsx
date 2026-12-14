@@ -25,7 +25,7 @@ export function FeaturedProjects({ projects }: { projects: ProjectMeta[] }) {
             <Button asChild variant="ghost">
               <Link href="/projects">
                 All projects
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-4 transition-transform motion-safe:group-hover/button:translate-x-0.5" />
               </Link>
             </Button>
           </Reveal>
