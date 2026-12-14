@@ -1,5 +1,6 @@
 ---
 # Copy of Docs/README.md in the MirageIconCreator plugin. Edit both together.
+# The <Figure> screenshots are site-only: the README has none.
 # Served at /products/mirage-icon-creator/docs/, the URL printed in the plugin and
 # its Fab listing: never rename this file or its product.
 title: "Mirage Icon Creator"
@@ -25,6 +26,14 @@ image:
 2. Drag a static mesh, a skeletal mesh or an actor Blueprint from the Content Browser onto the preview.
 3. Frame it with the mouse.
 4. Click **Export**.
+
+<Figure
+  src="/images/docs/mirage-icon-creator-toolbar.webp"
+  alt="Unreal Editor's main toolbar, with the Icon Creator button outlined right of the Play controls."
+  width="686"
+  height="40"
+  caption="The Icon Creator button, right of the Play controls."
+/>
 
 The icon is saved as `T_Icon_<Name>` in `/Game/UI/Icons`.
 
@@ -71,6 +80,14 @@ A look is called a **preset**. Six come with the plugin:
 
 **Save your own:** change any setting, then choose **Save Preset As** in the preset menu. A preset is an asset, so your team gets it through source control. Double-click a preset to open it.
 
+<Figure
+  src="/images/docs/mirage-icon-creator-preset-menu.webp"
+  alt="The Icon Creator's preset menu, open under the Rare preset button, with Save Preset As highlighted."
+  width="549"
+  height="396"
+  caption="The preset menu is the button that shows the current preset's name."
+/>
+
 **Set the team default:** **Project Settings > Plugins > Mirage Icon Creator > Default Preset**.
 
 A preset stores the look. The framing you set with the mouse stays with each icon.
@@ -79,6 +96,14 @@ A preset stores the look. The framing you set with the mouse stays with each ico
 
 1. Select meshes or Blueprints in the Content Browser.
 2. Right-click, choose **Create _N_ Icons**, then pick a preset.
+
+<Figure
+  src="/images/docs/mirage-icon-creator-create-icons.webp"
+  alt="The Content Browser's context menu on three selected meshes, with Create 3 Icons open on the list of presets."
+  width="765"
+  height="394"
+  caption="Create 3 Icons lists the project default, the six built-in presets and your own."
+/>
 
 A progress bar shows the export, with a Cancel button. Any problem is listed in the **Message Log**, on the **Mirage Icon Creator** page.
 
@@ -91,11 +116,27 @@ Every icon remembers how it was made.
 - **Edit Icon in Icon Creator** (right-click an icon) opens it exactly as it was. **Export** saves over the same icon, so everything that uses it updates.
 - **Regenerate Icons** (right-click one or more icons) renders them again. Change a preset, regenerate, and the whole set gets the new look.
 
+<Figure
+  src="/images/docs/mirage-icon-creator-icon-menu.webp"
+  alt="The context menu of a selected icon, with Regenerate Icons and Edit Icon in Icon Creator in its Icon Creator section."
+  width="695"
+  height="397"
+  caption="Both commands are at the bottom of an icon's context menu, under Icon Creator."
+/>
+
 This works only for icons made with the Icon Creator.
 
 ## Where icons are saved
 
 Set this under **Output** in the panel.
+
+<Figure
+  src="/images/docs/mirage-icon-creator-output.webp"
+  alt="The Output settings in the Icon Creator panel."
+  width="465"
+  height="329"
+  caption="Directory Template is the folder, Name Template the name, and Existing Asset Policy what happens when the icon already exists."
+/>
 
 - **Folder:** `/Game/UI/Icons`.
 - **Name:** `T_Icon_{Name}`. `{Name}` is the mesh name without its prefix: `SM_Hatchet` gives `T_Icon_Hatchet`.

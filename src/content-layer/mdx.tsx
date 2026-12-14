@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
@@ -33,7 +34,35 @@ function MdxLink({ className, href = "", ...props }: ComponentProps<"a">) {
   );
 }
 
+type MdxFigureProps = {
+  src: string;
+  alt: string;
+  width: string;
+  height: string;
+  caption?: string;
+};
+
+function MdxFigure({ src, alt, width, height, caption }: MdxFigureProps) {
+  return (
+    <figure className="my-8">
+      <Image
+        src={src}
+        alt={alt}
+        width={Number(width)}
+        height={Number(height)}
+        className="h-auto max-w-full rounded-lg border"
+      />
+      {caption && (
+        <figcaption className="mt-3 max-w-prose text-sm text-muted-foreground">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 const MDX_COMPONENTS = {
+  Figure: MdxFigure,
   h2: ({ className, children, ...props }: ComponentProps<"h2">) => (
     <h2
       id={slugify(getHeadingText(children))}
