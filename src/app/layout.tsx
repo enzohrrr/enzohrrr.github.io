@@ -30,10 +30,6 @@ const monoFont = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   ...buildMetadata(),
-  title: {
-    default: `${SITE.name} — ${SITE.role}`,
-    template: `%s — ${SITE.name}`,
-  },
 };
 
 export default function RootLayout({
