@@ -51,7 +51,7 @@ export function ProjectCard({
   return (
     <Link
       href={project.href}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card transition duration-300 hover:border-foreground/20 hover:shadow-lg motion-safe:hover:-translate-y-1"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition duration-300 hover:border-foreground/20 hover:shadow-lg motion-safe:hover:-translate-y-1"
     >
       <div className="relative aspect-video overflow-hidden bg-muted">
         <CardCover project={project} isAboveFold={isAboveFold} />
@@ -71,14 +71,16 @@ export function ProjectCard({
           <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition duration-300 group-hover:text-foreground motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
         </TitleTag>
 
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 mb-4 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
           {project.summary}
         </p>
 
-        <div className="mt-4 flex items-center gap-3 border-t pt-4 text-xs text-muted-foreground">
-          <span className="font-mono">{project.period ?? project.year}</span>
+        <div className="mt-auto flex items-center gap-3 border-t pt-4 text-xs text-muted-foreground">
+          <span className="shrink-0 whitespace-nowrap font-mono">
+            {project.period ?? project.year}
+          </span>
           <span aria-hidden>·</span>
-          <span className="truncate">{project.role}</span>
+          <span className="min-w-0 truncate">{project.role}</span>
         </div>
       </div>
     </Link>
