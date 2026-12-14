@@ -1,0 +1,76 @@
+---
+title: "Mirage Icon Creator"
+summary: "An Unreal Editor plugin that turns meshes into inventory icons, with a live preview, shareable presets, batch export and one-click regeneration."
+date: "2026-12-14"
+role: "Developer & Publisher"
+technologies:
+  - "C++"
+  - "Unreal Engine 5.7–5.9"
+  - "Slate"
+  - "Editor Subsystems"
+  - "Python & Blueprint API"
+categories:
+  - "Unreal Engine"
+  - "C++"
+  - "Tools"
+tags:
+  - "Editor Tooling"
+  - "Rendering"
+  - "Batch Processing"
+  - "Asset Pipeline"
+  - "Fab"
+thumbnail: "/images/products/mirage-icon-creator-thumbnail.webp"
+gallery:
+  - src: "/images/products/mirage-icon-creator-live-preview.webp"
+    alt: "Framing a gas can in the live preview"
+    caption: "Live preview: what you see is the icon you export."
+  - src: "/images/products/mirage-icon-creator-presets.webp"
+    alt: "One item in the six built-in presets"
+    caption: "Six built-in presets, and custom presets shared as assets."
+  - src: "/images/products/mirage-icon-creator-looks.webp"
+    alt: "Transparent, outline, solid and gradient backgrounds"
+    caption: "Backgrounds, outline and drop shadow."
+  - src: "/images/products/mirage-icon-creator-batch-export.webp"
+    alt: "Twelve icons made in one batch"
+    caption: "Batch export from the Content Browser."
+  - src: "/images/products/mirage-icon-creator-regenerate.webp"
+    alt: "A set of icons before and after Regenerate Icons"
+    caption: "Change a preset and regenerate the whole set."
+objectives:
+  - "Make an inventory icon in one drag and one click, without leaving the editor."
+  - "Keep a whole icon set consistent, and easy to restyle later."
+  - "Ship as a standalone Fab plugin that adds nothing to a packaged game."
+links:
+  docs: "/products/mirage-icon-creator/docs/"
+featured: false
+---
+
+## Overview
+
+Mirage Icon Creator renders meshes into UI icons inside Unreal Editor. Drop a
+static mesh, a posed skeletal mesh or an actor Blueprint on the preview, frame
+it with the mouse and export a texture ready for the UI. A whole set exports in
+one batch from the Content Browser.
+
+It is the standalone edition of the icon tool in the
+[Mirage Game Framework](/projects/mirage-game-framework/): one editor module,
+packaged for Fab on Unreal Engine 5.7, 5.8 and 5.9. Icons are plain textures,
+so a packaged game does not need the plugin.
+
+The [documentation](/products/mirage-icon-creator/docs/) covers installation
+and every feature.
+
+## Features
+
+- **Live preview** that matches the exported icon.
+- **Studio lighting:** key, fill and rim lights with reflections.
+- **Looks:** transparent, solid and gradient backgrounds, outline and drop
+  shadow.
+- **Presets:** six built in. Custom presets are assets, shared through source
+  control.
+- **Batch export** from the Content Browser, with progress and cancel.
+- **Regeneration:** every icon remembers how it was made, so changing a preset
+  restyles a whole set.
+- **Output** as a UI texture, a PNG, TGA or EXR file, or both, up to
+  4096 × 4096 pixels.
+- **Scripting** from Python and Editor Utility Blueprints.

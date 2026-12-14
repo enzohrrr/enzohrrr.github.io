@@ -1,7 +1,7 @@
 import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
-import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
+import { FabIcon, GithubIcon, LinkedinIcon } from "@/components/brand-icons";
 import { Button } from "@/components/ui/button";
 import { siteConfig, type SocialLink } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<SocialLink["icon"], ComponentType<SVGProps<SVGSVGElement>>> = {
   github: GithubIcon,
   linkedin: LinkedinIcon,
+  fab: FabIcon,
   mail: Mail,
 };
 
@@ -25,6 +26,7 @@ export function SocialLinks({ className }: { className?: string }) {
               variant="ghost"
               size="icon"
               aria-label={link.label}
+              title={link.label}
             >
               <a
                 href={link.href}

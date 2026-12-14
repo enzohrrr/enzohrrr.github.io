@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type { Heading } from "@/content-layer/projects";
+import type { Heading } from "@/content-layer/headings";
 import { cn } from "@/lib/utils";
 
 export function Toc({ headings }: { headings: Heading[] }) {

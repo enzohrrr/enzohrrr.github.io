@@ -1,8 +1,8 @@
+import Link from "next/link";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { Children, type ComponentProps } from "react";
 
-import { MgfFileTree } from "@/components/projects/mgf-file-tree";
 import { cn, slugify } from "@/lib/utils";
 
 function headingText(children: React.ReactNode): string {
@@ -12,7 +12,6 @@ function headingText(children: React.ReactNode): string {
 }
 
 const mdxComponents = {
-  MgfFileTree,
   h2: ({ className, children, ...props }: ComponentProps<"h2">) => (
     <h2
       id={slugify(headingText(children))}
@@ -40,15 +39,23 @@ const mdxComponents = {
       {...props}
     />
   ),
-  a: ({ className, ...props }: ComponentProps<"a">) => (
-    <a
-      className={cn(
-        "font-medium text-brand underline underline-offset-4 decoration-brand/40 hover:decoration-brand transition-colors",
-        className
-      )}
-      {...props}
-    />
-  ),
+  a: ({ className, href = "", ...props }: ComponentProps<"a">) => {
+    const classes = cn(
+      "font-medium text-brand underline underline-offset-4 decoration-brand/40 hover:decoration-brand transition-colors",
+      className
+    );
+    // Site paths navigate client-side; anything else opens in a new tab.
+    return href.startsWith("/") ? (
+      <Link href={href} className={classes} {...props} />
+    ) : (
+      <a
+        href={href}
+        className={classes}
+        {...(href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+        {...props}
+      />
+    );
+  },
   ul: ({ className, ...props }: ComponentProps<"ul">) => (
     <ul className={cn("my-5 ml-5 list-disc space-y-2 text-muted-foreground marker:text-brand/60", className)} {...props} />
   ),
@@ -80,6 +87,8 @@ const mdxComponents = {
     <pre
       className={cn(
         "my-6 overflow-x-auto rounded-xl border bg-muted/60 p-4 font-mono text-sm leading-relaxed",
+        // A fenced block's <code> must not get the inline-code chip styles.
+        "[&>code]:rounded-none [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[1em]",
         className
       )}
       {...props}
@@ -97,10 +106,10 @@ const mdxComponents = {
     </div>
   ),
   th: ({ className, ...props }: ComponentProps<"th">) => (
-    <th className={cn("border-b px-4 py-2 text-left font-semibold", className)} {...props} />
+    <th className={cn("border-b px-2 py-2 text-left font-semibold sm:px-4", className)} {...props} />
   ),
   td: ({ className, ...props }: ComponentProps<"td">) => (
-    <td className={cn("border-b px-4 py-2 text-muted-foreground", className)} {...props} />
+    <td className={cn("border-b px-2 py-2 text-muted-foreground sm:px-4", className)} {...props} />
   ),
 };
 

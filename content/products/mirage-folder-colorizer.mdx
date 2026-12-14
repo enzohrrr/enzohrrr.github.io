@@ -1,0 +1,60 @@
+---
+title: "Mirage Folder Colorizer"
+summary: "An Unreal Editor plugin that colors and marks Content Browser folders automatically, from rules the whole team shares."
+date: "2026-11-15"
+role: "Developer & Publisher"
+technologies:
+  - "C++"
+  - "Unreal Engine 5.7–5.8"
+  - "Slate"
+  - "Editor Subsystems"
+  - "Developer Settings"
+categories:
+  - "Unreal Engine"
+  - "C++"
+  - "Tools"
+tags:
+  - "Editor Tooling"
+  - "Content Browser"
+  - "Project Organization"
+  - "Fab"
+thumbnail: "/images/products/mirage-folder-colorizer-thumbnail.webp"
+gallery:
+  - src: "/images/products/mirage-folder-colorizer-folders-and-icons.webp"
+    alt: "Content Browser folders with colors and icons, in the tile view and the folder tree"
+    caption: "Every matching folder gets its color and icon, in the tiles and the tree."
+  - src: "/images/products/mirage-folder-colorizer-settings-and-menu.webp"
+    alt: "The plugin's settings page beside the Color by Rule menu on a folder"
+    caption: "Edit the rules in Project Settings, or right-click a folder."
+objectives:
+  - "Give every folder its color and icon automatically, including folders created later."
+  - "Share one folder scheme with the whole team through version control."
+  - "Never overwrite a color picked by hand."
+featured: false
+---
+
+## Overview
+
+Mirage Folder Colorizer colors Content Browser folders from rules set once in
+Project Settings. Every matching folder gets its color and icon, including
+folders created, renamed or moved later.
+
+Rules are saved in the project's `DefaultEditor.ini`, so the whole team shares
+one folder scheme through version control. The plugin started as a module of
+the [Mirage Game Framework](/projects/mirage-game-framework/) and became a
+standalone editor plugin for Fab, on Unreal Engine 5.7 and 5.8. Nothing from it
+ships in a packaged game.
+
+## Features
+
+- **Automatic:** folders get their color when they are created, renamed or
+  moved.
+- **Folder icons** from the Unreal Editor's own icon set, such as the Material,
+  Texture or Blueprint icon.
+- **Three ways to match:** a folder name, one exact folder, or a folder with
+  all its subfolders.
+- **Color by Rule** in a folder's right-click menu adds a rule in one step.
+- **Shared with your team:** rules go through version control, and a read-only
+  `DefaultEditor.ini` is checked out before saving.
+- **Your colors are safe:** a folder colored by hand is never changed.
+- **Ready to use:** a starter scheme colors and marks a common folder layout.

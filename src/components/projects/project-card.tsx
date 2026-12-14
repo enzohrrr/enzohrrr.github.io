@@ -8,10 +8,10 @@ import type { ProjectMeta } from "@/content-layer/types";
 export function ProjectCard({ project }: { project: ProjectMeta }) {
   return (
     <Link
-      href={`/projects/${project.slug}`}
+      href={project.href}
       className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+      <div className="relative aspect-video overflow-hidden bg-muted">
         {project.cover ? (
           <Image
             src={project.cover}
@@ -49,7 +49,7 @@ export function ProjectCard({ project }: { project: ProjectMeta }) {
         </p>
 
         <div className="mt-4 flex items-center gap-3 border-t pt-4 text-xs text-muted-foreground">
-          <span className="font-mono">{project.year}</span>
+          <span className="font-mono">{project.period ?? project.year}</span>
           <span aria-hidden>·</span>
           <span className="truncate">{project.role}</span>
         </div>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { Container } from "@/components/layout/container";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { Logo } from "@/components/layout/logo";
 import { SocialLinks } from "@/components/layout/social-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { siteConfig } from "@/lib/site-config";
@@ -37,12 +38,8 @@ export function Header() {
       )}
     >
       <Container className="flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="font-mono text-sm font-semibold tracking-tight transition-opacity hover:opacity-70"
-        >
-          {siteConfig.name}
-          <span className="text-brand">.</span>
+        <Link href="/" className="transition-opacity hover:opacity-80">
+          <Logo />
         </Link>
 
         <nav aria-label="Primary" className="hidden md:block">

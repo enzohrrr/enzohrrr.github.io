@@ -40,7 +40,7 @@ export function ProjectJsonLd({ project }: { project: ProjectMeta }) {
         "@type": "CreativeWork",
         name: project.title,
         abstract: project.summary,
-        url: `${siteConfig.url}/projects/${project.slug}`,
+        url: `${siteConfig.url}${project.href}`,
         ...(project.banner && {
           image: `${siteConfig.url}${project.banner}`,
         }),

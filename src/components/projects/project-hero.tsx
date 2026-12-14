@@ -1,7 +1,7 @@
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, BookOpen, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
-import { GithubIcon } from "@/components/brand-icons";
+import { FabIcon, GithubIcon } from "@/components/brand-icons";
 import { Container } from "@/components/layout/container";
 import { ParallaxBanner } from "@/components/projects/parallax-banner";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
 /** Immersive hero for a project detail page. */
 export function ProjectHero({ project }: { project: Project }) {
+  const { links } = project;
   return (
     <section className="relative">
       {project.banner && (
@@ -34,9 +35,9 @@ export function ProjectHero({ project }: { project: Project }) {
           size="sm"
           className="mb-6 text-muted-foreground"
         >
-          <Link href="/projects">
+          <Link href={`/${project.collection}`}>
             <ArrowLeft className="size-4" />
-            All projects
+            All {project.collection}
           </Link>
         </Button>
 
@@ -60,16 +61,28 @@ export function ProjectHero({ project }: { project: Project }) {
           <span>
             <span className="text-foreground">{project.role}</span>
           </span>
-          <span aria-hidden>·</span>
-          <span className="font-mono">{dateFormatter.format(project.date)}</span>
+          <span aria-hidden className="hidden sm:inline">
+            ·
+          </span>
+          <span className="font-mono">
+            {project.period ?? dateFormatter.format(project.date)}
+          </span>
         </div>
 
-        {(project.links.github || project.links.website) && (
+        {(links.fab || links.website || links.docs || links.github) && (
           <div className="mt-7 flex flex-wrap gap-3">
-            {project.links.website && (
+            {links.fab && (
               <Button asChild size="lg">
+                <a href={links.fab} target="_blank" rel="noopener noreferrer">
+                  <FabIcon className="size-4" />
+                  Get it on Fab
+                </a>
+              </Button>
+            )}
+            {links.website && (
+              <Button asChild size="lg" variant={links.fab ? "outline" : "default"}>
                 <a
-                  href={project.links.website}
+                  href={links.website}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -78,10 +91,29 @@ export function ProjectHero({ project }: { project: Project }) {
                 </a>
               </Button>
             )}
-            {project.links.github && (
+            {links.docs && (
+              <Button
+                asChild
+                size="lg"
+                variant={links.fab || links.website ? "outline" : "default"}
+              >
+                {/^https?:\/\//.test(links.docs) ? (
+                  <a href={links.docs} target="_blank" rel="noopener noreferrer">
+                    <BookOpen className="size-4" />
+                    Documentation
+                  </a>
+                ) : (
+                  <Link href={links.docs}>
+                    <BookOpen className="size-4" />
+                    Documentation
+                  </Link>
+                )}
+              </Button>
+            )}
+            {links.github && (
               <Button asChild size="lg" variant="outline">
                 <a
-                  href={project.links.github}
+                  href={links.github}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

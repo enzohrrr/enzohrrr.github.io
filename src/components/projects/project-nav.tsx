@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import type { ProjectMeta } from "@/content-layer/types";
 
-/** Previous / next project links shown at the foot of a detail page. */
+/** Previous / next links shown at the foot of a project or product page. */
 export function ProjectNav({
   prev,
   next,
@@ -11,16 +11,17 @@ export function ProjectNav({
   prev: ProjectMeta | null;
   next: ProjectMeta | null;
 }) {
-  if (!prev && !next) return null;
+  const collection = (prev ?? next)?.collection;
+  if (!collection) return null;
 
   return (
     <nav
-      aria-label="More projects"
+      aria-label={`More ${collection}`}
       className="mt-16 grid grid-cols-1 gap-4 border-t pt-8 sm:grid-cols-2"
     >
       {prev ? (
         <Link
-          href={`/projects/${prev.slug}`}
+          href={prev.href}
           className="group rounded-xl border p-5 transition-colors hover:border-foreground/20 hover:bg-card"
         >
           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -35,7 +36,7 @@ export function ProjectNav({
 
       {next && (
         <Link
-          href={`/projects/${next.slug}`}
+          href={next.href}
           className="group rounded-xl border p-5 text-right transition-colors hover:border-foreground/20 hover:bg-card sm:col-start-2"
         >
           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">

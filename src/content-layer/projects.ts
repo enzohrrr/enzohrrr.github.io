@@ -5,42 +5,21 @@ import path from "node:path";
 
 import matter from "gray-matter";
 
-import { slugify } from "@/lib/utils";
-
 import { CATEGORIES, projectFrontmatterSchema, type Category } from "./schema";
-import type { Project, ProjectMeta } from "./types";
-
-export type Heading = { id: string; text: string };
-
-/** Extract `##` (h2) headings from an MDX body for a table of contents. */
-export function extractHeadings(body: string): Heading[] {
-  const headings: Heading[] = [];
-  let inFence = false;
-  for (const line of body.split("\n")) {
-    if (line.trimStart().startsWith("```")) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence) continue;
-    const match = /^##\s+(.+?)\s*$/.exec(line);
-    if (match) {
-      const text = match[1].replace(/\*\*/g, "").replace(/`/g, "").trim();
-      headings.push({ id: slugify(text), text });
-    }
-  }
-  return headings;
-}
+import type { Collection, Project, ProjectMeta } from "./types";
 
 /**
- * Content repository for projects.
+ * Content repository for projects (`content/projects/`) and products
+ * (`content/products/`, the plugins sold on Fab). Both use the same
+ * frontmatter and page layout; only their section and URL differ.
  *
- * The ONLY module that touches the filesystem for project content. Everything
+ * The ONLY module that touches the filesystem for this content. Everything
  * else (pages, components, sitemap, metadata) consumes the typed functions
  * exported here. Swapping MDX files for a headless CMS later means rewriting
  * just this file.
  */
 
-const PROJECTS_DIR = path.join(process.cwd(), "content", "projects");
+const CONTENT_DIR = path.join(process.cwd(), "content");
 const MDX_EXTENSION = ".mdx";
 
 function isContentFile(fileName: string): boolean {
@@ -52,13 +31,9 @@ function isContentFile(fileName: string): boolean {
   );
 }
 
-function slugFromFileName(fileName: string): string {
-  return fileName.slice(0, -MDX_EXTENSION.length);
-}
-
-function readProjectFile(fileName: string): Project {
-  const slug = slugFromFileName(fileName);
-  const raw = fs.readFileSync(path.join(PROJECTS_DIR, fileName), "utf8");
+function readEntry(collection: Collection, fileName: string): Project {
+  const slug = fileName.slice(0, -MDX_EXTENSION.length);
+  const raw = fs.readFileSync(path.join(CONTENT_DIR, collection, fileName), "utf8");
   const { data, content } = matter(raw);
 
   const parsed = projectFrontmatterSchema.safeParse(data);
@@ -67,7 +42,7 @@ function readProjectFile(fileName: string): Project {
       .map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`)
       .join("\n");
     throw new Error(
-      `Invalid project frontmatter in "content/projects/${fileName}":\n${issues}`
+      `Invalid frontmatter in "content/${collection}/${fileName}":\n${issues}`
     );
   }
 
@@ -75,6 +50,8 @@ function readProjectFile(fileName: string): Project {
   return {
     ...fm,
     slug,
+    collection,
+    href: `/${collection}/${slug}`,
     body: content,
     cover: fm.thumbnail ?? fm.banner,
     year: fm.date.getFullYear(),
@@ -82,28 +59,36 @@ function readProjectFile(fileName: string): Project {
 }
 
 /**
- * Read + validate every project once. Cached at module scope so a single
- * build/render doesn't re-read the filesystem for each consumer.
+ * Read + validate each collection once per build. Cached at module scope so a
+ * build doesn't re-read the filesystem for each consumer. In development the
+ * files are read on every request, so content edits show on refresh.
  */
-let cachedProjects: Project[] | null = null;
+const cache = new Map<Collection, Project[]>();
+const useCache = process.env.NODE_ENV === "production";
 
-function loadAllProjects(): Project[] {
-  if (cachedProjects) return cachedProjects;
+function load(collection: Collection): Project[] {
+  const cached = useCache ? cache.get(collection) : undefined;
+  if (cached) return cached;
 
-  if (!fs.existsSync(PROJECTS_DIR)) {
-    cachedProjects = [];
-    return cachedProjects;
-  }
+  const dir = path.join(CONTENT_DIR, collection);
+  const entries = fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir)
+        .filter(isContentFile)
+        .map((fileName) => readEntry(collection, fileName))
+        .filter((p) => !p.draft)
+        // Newest first; on equal dates featured first, then by slug, so the
+        // order never depends on how the file system lists the directory.
+        .sort(
+          (a, b) =>
+            b.date.getTime() - a.date.getTime() ||
+            Number(b.featured) - Number(a.featured) ||
+            a.slug.localeCompare(b.slug)
+        )
+    : [];
 
-  const projects = fs
-    .readdirSync(PROJECTS_DIR)
-    .filter(isContentFile)
-    .map(readProjectFile)
-    .filter((p) => !p.draft)
-    .sort((a, b) => b.date.getTime() - a.date.getTime());
-
-  cachedProjects = projects;
-  return projects;
+  cache.set(collection, entries);
+  return entries;
 }
 
 const toMeta = (project: Project): ProjectMeta => {
@@ -113,36 +98,44 @@ const toMeta = (project: Project): ProjectMeta => {
   return meta;
 };
 
-/** All published projects, newest first (metadata only). */
-export function getAllProjects(): ProjectMeta[] {
-  return loadAllProjects().map(toMeta);
-}
-
-/** Slugs for `generateStaticParams`. */
-export function getProjectSlugs(): string[] {
-  return loadAllProjects().map((p) => p.slug);
-}
-
-/** Full project (incl. MDX body) for the detail page, or null if missing. */
-export function getProjectBySlug(slug: string): Project | null {
-  return loadAllProjects().find((p) => p.slug === slug) ?? null;
+function findBySlug(collection: Collection, slug: string): Project | null {
+  return load(collection).find((p) => p.slug === slug) ?? null;
 }
 
 /**
- * Neighbours of a project in the (newest-first) list. `prev` is the newer
- * project, `next` is the older one. Either can be null at the ends.
+ * Neighbours in the (newest-first) list. `prev` is the newer entry, `next` the
+ * older one. Either can be null at the ends.
  */
-export function getAdjacentProjects(slug: string): {
-  prev: ProjectMeta | null;
-  next: ProjectMeta | null;
-} {
-  const all = getAllProjects();
+function findAdjacent(
+  collection: Collection,
+  slug: string
+): { prev: ProjectMeta | null; next: ProjectMeta | null } {
+  const all = load(collection).map(toMeta);
   const index = all.findIndex((p) => p.slug === slug);
   if (index === -1) return { prev: null, next: null };
   return {
     prev: index > 0 ? all[index - 1] : null,
     next: index < all.length - 1 ? all[index + 1] : null,
   };
+}
+
+/** All published projects, newest first (metadata only). */
+export function getAllProjects(): ProjectMeta[] {
+  return load("projects").map(toMeta);
+}
+
+/** Slugs for `generateStaticParams`. */
+export function getProjectSlugs(): string[] {
+  return load("projects").map((p) => p.slug);
+}
+
+/** Full project (incl. MDX body) for the detail page, or null if missing. */
+export function getProjectBySlug(slug: string): Project | null {
+  return findBySlug("projects", slug);
+}
+
+export function getAdjacentProjects(slug: string) {
+  return findAdjacent("projects", slug);
 }
 
 /** Featured projects for the home page. */
@@ -152,8 +145,8 @@ export function getFeaturedProjects(limit = 3): ProjectMeta[] {
 }
 
 /**
- * Categories that actually appear in content, with project counts — drives
- * the filter UI. Preserves the canonical order from `CATEGORIES`.
+ * Categories that actually appear in projects, with counts — drives the
+ * filter UI. Preserves the canonical order from `CATEGORIES`.
  */
 export function getCategoryFacets(): { category: Category; count: number }[] {
   const projects = getAllProjects();
@@ -161,4 +154,21 @@ export function getCategoryFacets(): { category: Category; count: number }[] {
     category,
     count: projects.filter((p) => p.categories.includes(category)).length,
   })).filter((facet) => facet.count > 0);
+}
+
+/** All published products, newest first (metadata only). */
+export function getAllProducts(): ProjectMeta[] {
+  return load("products").map(toMeta);
+}
+
+export function getProductSlugs(): string[] {
+  return load("products").map((p) => p.slug);
+}
+
+export function getProductBySlug(slug: string): Project | null {
+  return findBySlug("products", slug);
+}
+
+export function getAdjacentProducts(slug: string) {
+  return findAdjacent("products", slug);
 }

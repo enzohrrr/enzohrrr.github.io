@@ -10,7 +10,7 @@ export type SocialLink = {
   label: string;
   href: string;
   /** Icon key, resolved in the SocialLinks component. */
-  icon: "github" | "linkedin" | "mail";
+  icon: "github" | "linkedin" | "fab" | "mail";
 };
 
 export type NavItem = {
@@ -36,6 +36,12 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
   "https://enzohrrr.github.io";
 
+/** Fab seller profile, where the products are sold. */
+const fabStore = {
+  name: "BlueEdge",
+  url: "https://www.fab.com/sellers/BlueEdge",
+};
+
 export const siteConfig = {
   url: siteUrl,
   name: "Enzo Herrera",
@@ -50,11 +56,13 @@ export const siteConfig = {
   location: "France",
   /** Profile photo (in /public). */
   photo: "/images/enzo-herrera.jpg",
+  fabStore,
 
   /** Primary navigation, consumed by Header + MobileNav. */
   nav: [
     { label: "Home", href: "/" },
     { label: "Projects", href: "/projects" },
+    { label: "Products", href: "/products" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ] satisfies NavItem[],
@@ -69,6 +77,11 @@ export const siteConfig = {
       label: "LinkedIn",
       href: "https://www.linkedin.com/in/enzo-herrera-gp/",
       icon: "linkedin",
+    },
+    {
+      label: `Fab store (${fabStore.name})`,
+      href: fabStore.url,
+      icon: "fab",
     },
     {
       label: "Email",
@@ -159,7 +172,7 @@ export const siteConfig = {
       title: "Game Programmer",
       org: "Legion: We Are Many",
       detail:
-        "Building the Mirage Game Framework (MGF), a 26-module server-authoritative gameplay framework for Unreal Engine 5, and the games built on it.",
+        "Building the Mirage Game Framework (MGF), a modular, server-authoritative gameplay framework for Unreal Engine 5.8, and the games built on it.",
     },
     {
       period: "2023 – 2024",
@@ -191,31 +204,6 @@ export const siteConfig = {
       detail: "",
     },
   ] satisfies TimelineEntry[],
-
-  /** Tech keywords scrolled in the home marquee. */
-  techStrip: [
-    "Unreal Engine 5",
-    "C++",
-    "Gameplay Ability System",
-    "Replication",
-    "Multiplayer",
-    "Niagara",
-    "Blueprints",
-    "Gameplay Tags",
-    "Server-Authoritative",
-    "FastArray",
-    "Iris",
-    "StateTree",
-    "Epic Online Services",
-  ],
-
-  /** Headline numbers, shown as animated count-up stats on the home page. */
-  stats: [
-    { value: 26, suffix: "", label: "Framework modules" },
-    { value: 1073, suffix: "", label: "Automation tests" },
-    { value: 100, suffix: "%", label: "Server-authoritative" },
-    { value: 5, suffix: ".8", label: "Unreal Engine" },
-  ],
 
   /** Favorite games, shown as a key-visual grid on the About page (in order). */
   favoriteGames: [

@@ -24,6 +24,12 @@ const galleryItemSchema = z.object({
   caption: z.string().optional(),
 });
 
+const metricSchema = z.object({
+  /** Headline figure, shown as written, e.g. "63" or "5,400+". */
+  value: z.coerce.string().min(1, "metric needs a value"),
+  label: z.string().min(1, "metric needs a label"),
+});
+
 const videoItemSchema = z.object({
   src: z.string().min(1, "video needs a src"),
   /** Heading shown above the clip, e.g. "Combat System". */
@@ -45,8 +51,11 @@ export const projectFrontmatterSchema = z.object({
   title: z.string().min(1),
   /** Short description: used on cards and as the meta description. */
   summary: z.string().min(1),
-  /** Used for ordering and display. Accepts YYYY-MM-DD or full ISO. */
+  /** Orders the list; shown unless `period` is set. YYYY-MM-DD or full ISO. */
   date: z.coerce.date(),
+  /** Span shown instead of the date for long or ongoing work, e.g.
+   * "2025 – Present". `date` still orders the list. */
+  period: z.string().min(1).optional(),
   /** Role you held on the project, e.g. "Gameplay Programmer". */
   role: z.string().min(1),
   technologies: z.array(z.string().min(1)).min(1),
@@ -64,6 +73,9 @@ export const projectFrontmatterSchema = z.object({
   /** Gameplay/demo clips rendered in their own section. */
   videos: z.array(videoItemSchema).default([]),
 
+  /** Headline figures shown under the detail page hero (two to four). */
+  metrics: z.array(metricSchema).default([]),
+
   /** Structured bullet block rendered on the detail page. */
   objectives: z.array(z.string().min(1)).default([]),
   /** Accomplishments / features / performance wins. */
@@ -73,6 +85,10 @@ export const projectFrontmatterSchema = z.object({
     .object({
       github: z.string().url().optional(),
       website: z.string().url().optional(),
+      /** Fab listing of a released product. */
+      fab: z.string().url().optional(),
+      /** Documentation: a site path such as "/products/<slug>/docs/", or a full URL. */
+      docs: z.string().min(1).optional(),
     })
     .default({}),
 
@@ -83,3 +99,4 @@ export const projectFrontmatterSchema = z.object({
 });
 
 export type ProjectFrontmatter = z.infer<typeof projectFrontmatterSchema>;
+export type ProjectMetric = z.infer<typeof metricSchema>;

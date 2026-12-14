@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
+import { Logo } from "@/components/layout/logo";
 import { SocialLinks } from "@/components/layout/social-links";
 import { siteConfig } from "@/lib/site-config";
 
@@ -9,11 +10,8 @@ export function Footer() {
     <footer className="mt-24 border-t">
       <Container className="flex flex-col items-center justify-between gap-6 py-10 sm:flex-row">
         <div className="text-center sm:text-left">
-          <p className="font-mono text-sm font-semibold">
-            {siteConfig.name}
-            <span className="text-brand">.</span>
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <Logo />
+          <p className="mt-2 text-sm text-muted-foreground">
             {siteConfig.role} · {siteConfig.location}
           </p>
         </div>

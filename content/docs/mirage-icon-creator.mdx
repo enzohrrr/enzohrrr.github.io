@@ -1,0 +1,159 @@
+---
+# Copy of Docs/README.md in the MirageIconCreator plugin. Edit both together.
+# Served at /products/mirage-icon-creator/docs/, the URL printed in the plugin and
+# its Fab listing: never rename this file or its product.
+title: "Mirage Icon Creator"
+summary: "Turn your meshes into inventory icons, inside Unreal Editor."
+version: "Version 1.0 · Unreal Engine 5.7, 5.8 and 5.9 · Windows, Mac and Linux"
+updated: "2026-12-14"
+# fab: "https://www.fab.com/listings/..."   # add when the listing is live
+image:
+  src: "/images/docs/mirage-icon-creator-editor.webp"
+  alt: "The Icon Creator tab in Unreal Editor: a lockpick on a blue background in the preview, the settings panel on the right."
+  width: 1600
+  height: 869
+---
+
+## Install
+
+1. Install the plugin to your engine from Fab.
+2. In your project, open **Edit > Plugins**, find **Mirage Icon Creator**, tick it and restart the editor.
+
+## Make your first icon
+
+1. Click **Icon Creator** in the main toolbar, next to Play. It is also in **Tools > Icon Creator**.
+2. Drag a static mesh, a skeletal mesh or an actor Blueprint from the Content Browser onto the preview.
+3. Frame it with the mouse.
+4. Click **Export**.
+
+The icon is saved as `T_Icon_<Name>` in `/Game/UI/Icons`.
+
+You can also right-click a mesh in the Content Browser and choose **Open in Icon Creator**.
+
+## Mouse
+
+| Do this | To |
+|---|---|
+| Left drag | Turn the camera around the object |
+| Right drag | Spin the object. The lights stay where they are. |
+| Middle drag | Move the object in the frame |
+| Wheel | Zoom |
+| Double-click | Reset the framing |
+
+Each drag is one undo step.
+
+## Toolbar
+
+| Button | What it does |
+|---|---|
+| Use Selected | Uses the asset selected in the Content Browser |
+| Preset menu | Pick a preset, save one, or revert your changes. A star (*) after the name means you changed it. |
+| Size menu | Icon size in pixels |
+| Reset Framing | Clears your mouse framing |
+| Bake | Makes this angle the preset's angle, for every icon |
+| Guides | Shows the empty margin kept around the object |
+| Export | Saves the icon |
+
+## Change the look
+
+The panel on the right holds every setting: camera, lights, background, outline, shadow and output. The preview updates as you change them.
+
+A look is called a **preset**. Six come with the plugin:
+
+| Preset | Look |
+|---|---|
+| Standard | Three-quarter view, transparent background |
+| Side Profile | Flat side view, good for weapons |
+| Front | Flat front view |
+| Isometric | Isometric view |
+| Top Down | Flat view from above |
+| Showcase | 512 px icon on a dark background, with a shadow |
+
+**Save your own:** change any setting, then choose **Save Preset As** in the preset menu. A preset is an asset, so your team gets it through source control. Double-click a preset to open it.
+
+**Set the team default:** **Project Settings > Plugins > Mirage Icon Creator > Default Preset**.
+
+A preset stores the look. The framing you set with the mouse stays with each icon.
+
+## Make many icons at once
+
+1. Select meshes or Blueprints in the Content Browser.
+2. Right-click, choose **Create _N_ Icons**, then pick a preset.
+
+A progress bar shows the export, with a Cancel button. Any problem is listed in the **Message Log**, on the **Mirage Icon Creator** page.
+
+An icon that already exists keeps the framing you gave it.
+
+## Update icons later
+
+Every icon remembers how it was made.
+
+- **Edit Icon in Icon Creator** (right-click an icon) opens it exactly as it was. **Export** saves over the same icon, so everything that uses it updates.
+- **Regenerate Icons** (right-click one or more icons) renders them again. Change a preset, regenerate, and the whole set gets the new look.
+
+This works only for icons made with the Icon Creator.
+
+## Where icons are saved
+
+Set this under **Output** in the panel.
+
+- **Folder:** `/Game/UI/Icons`.
+- **Name:** `T_Icon_{Name}`. `{Name}` is the mesh name without its prefix: `SM_Hatchet` gives `T_Icon_Hatchet`.
+- **If the icon already exists:** **Update In Place** (default, keeps everything that uses it working), **Create A Unique Name**, or **Skip**.
+- **Image file:** tick **Write Image File** to also save a PNG, TGA or EXR in `Saved/Icons`.
+
+Folder and name can use these tags:
+
+| Tag | Becomes |
+|---|---|
+| `{Name}` | Mesh name without its prefix |
+| `{AssetName}` | Full mesh name |
+| `{Folder}` | Name of the mesh's folder |
+| `{Preset}` | Preset name |
+| `{Width}`, `{Height}` | Icon size |
+| `{Root}` | Icon Root Directory (Project Settings) |
+| `{FileRoot}` | Image File Directory (Project Settings) |
+
+## Project settings
+
+**Project Settings > Plugins > Mirage Icon Creator.** These are saved in `Config/DefaultEditor.ini`, so your whole team shares them.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Icon Root Directory | `/Game/UI/Icons` | Main folder for icons |
+| Image File Directory | `Saved/Icons` | Main folder for image files |
+| Name Prefixes To Strip | `SM_`, `SK_`, `SKM_`, `BP_`, `DA_`, `PDA_` | Removed to make `{Name}` |
+| Default Preset | Standard | The look a new icon starts with |
+| Preset Directory | `/Game/UI/Icons/Presets` | Where new presets are saved |
+| Max Capture Dimension | 4096 | Lower it if large exports run out of memory |
+
+The other settings rarely need changing.
+
+## Good to know
+
+- Icons are normal textures. Your packaged game does not need the plugin.
+- Pose a skeletal mesh with an animation under **Subject > Pose Animation**.
+- An actor Blueprint runs its construction script in the preview.
+- An export waits up to 20 seconds for textures and shaders to load, then exports anyway and says so in the Message Log.
+- Icons can be up to 4096 × 4096 pixels.
+- No keyboard shortcut is set. Add your own in **Editor Preferences > Keyboard Shortcuts > Mirage Icon Creator**.
+
+## For technical artists
+
+Batch export and regeneration also run from Python or an Editor Utility Blueprint:
+
+```python
+import unreal
+
+icons = unreal.get_editor_subsystem(unreal.MGF_IconCreatorSubsystem)
+icons.export_icons_for_assets([unreal.SoftObjectPath("/Game/Meshes/SM_Hatchet.SM_Hatchet")], None, "Standard")
+icons.regenerate_icons([unreal.SoftObjectPath("/Game/UI/Icons/T_Icon_Hatchet.T_Icon_Hatchet")])
+icons.is_exporting()   # True until every icon is done
+icons.cancel_exports()
+```
+
+The second argument of `export_icons_for_assets` is a preset asset, or `None` to use the built-in preset named in the third: `Standard`, `SideProfile`, `Front`, `Isometric`, `TopDown` or `Showcase`.
+
+## Support
+
+Use the support contact on the product's Fab page.

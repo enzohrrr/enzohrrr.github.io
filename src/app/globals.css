@@ -38,11 +38,13 @@
 
   --border: oklch(0.916 0.002 286);
   --input: oklch(0.916 0.002 286);
-  --ring: oklch(0.62 0.13 268);
+  --ring: oklch(0.6 0.17 268);
 
   /* Brand accent — used sparingly for links, highlights, gradients. */
-  --brand: oklch(0.55 0.17 268);
+  --brand: oklch(0.52 0.22 268);
   --brand-foreground: oklch(0.985 0 0);
+  /* Logo tile, the same in both themes (#3555e5, as in app/icon.svg). */
+  --brand-solid: oklch(0.52 0.22 268);
 }
 
 .dark {
@@ -72,9 +74,10 @@
 
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.6 0.15 268);
+  --ring: oklch(0.6 0.18 268);
 
-  --brand: oklch(0.7 0.15 270);
+  /* As saturated as sRGB allows at this lightness (#6086fc). */
+  --brand: oklch(0.65 0.18 268);
   --brand-foreground: oklch(0.16 0.004 285);
 }
 
@@ -171,35 +174,4 @@
 
 .aurora {
   animation: aurora 14s ease-in-out infinite;
-}
-
-/* Infinite horizontal marquee (list is duplicated, so -50% loops seamlessly). */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee-track {
-  animation: marquee 80s linear infinite;
-}
-
-.marquee-mask {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 12%,
-    #000 88%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 12%,
-    #000 88%,
-    transparent
-  );
 }

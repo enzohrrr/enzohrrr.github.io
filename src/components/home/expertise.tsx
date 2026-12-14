@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/site-config";
 
 export function Expertise() {
   return (
-    <section className="py-20 md:py-28">
+    <section className="border-t py-20 md:py-28">
       <Container>
         <Reveal>
           <SectionHeading eyebrow="What I do" title="Focus areas" />

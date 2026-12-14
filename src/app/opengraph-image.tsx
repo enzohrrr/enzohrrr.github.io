@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { OgMark } from "@/components/seo/og-mark";
+import { brandColors } from "@/lib/brand";
 import { siteConfig } from "@/lib/site-config";
 
 export const dynamic = "force-static";
@@ -23,14 +25,24 @@ export default function OpengraphImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 28, color: "#a78bfa" }}>
-          {siteConfig.url.replace(/^https?:\/\//, "")}
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <OgMark size={56} />
+          <div
+            style={{
+              display: "flex",
+              marginLeft: 20,
+              fontSize: 28,
+              color: brandColors.accentOnDark,
+            }}
+          >
+            {siteConfig.url.replace(/^https?:\/\//, "")}
+          </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: "-0.03em" }}>
             {siteConfig.name}
           </div>
-          <div style={{ marginTop: 12, fontSize: 40, color: "#a78bfa" }}>
+          <div style={{ marginTop: 12, fontSize: 40, color: brandColors.accentOnDark }}>
             {siteConfig.role}
           </div>
           <div

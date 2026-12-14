@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { Logo } from "@/components/layout/logo";
 import { SocialLinks } from "@/components/layout/social-links";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,9 +36,8 @@ export function MobileNav() {
       </SheetTrigger>
       <SheetContent side="right" className="w-72">
         <SheetHeader>
-          <SheetTitle className="font-mono">
-            {siteConfig.name}
-            <span className="text-brand">.</span>
+          <SheetTitle>
+            <Logo />
           </SheetTitle>
         </SheetHeader>
         <nav aria-label="Mobile" className="px-2">

@@ -8,13 +8,17 @@
 # 4. Write the long-form story under the frontmatter using Markdown/MDX.
 # 5. Save. It auto-appears in the list, filters, sitemap, and gets its own page.
 #    (Leading "_" hides this template from the site.)
+# Products (plugins sold on Fab) use the same format in content/products/, and
+# their manual goes in content/docs/<same-slug>.mdx (served at
+# /products/<slug>/docs/).
 # Validation runs at build time — a missing/invalid field fails the build with
 # a precise message, so you can't ship a broken project page.
 # ─────────────────────────────────────────────────────────────────────────────
 
 title: "Project Title"                       # [required]
 summary: "One or two sentences for cards and search/meta description."  # [required]
-date: "2025-01-01"                            # [required] YYYY-MM-DD
+date: "2025-01-01"                            # [required] YYYY-MM-DD, orders the list
+# period: "2025 – Present"                    # optional, shown instead of the date
 role: "Your Role"                             # [required]
 
 technologies:                                 # [required] at least one
@@ -44,6 +48,10 @@ videos:                                         # optional; .mp4 in /public/vide
     title: "Combat System"                      # optional heading above the clip
     poster: "/images/projects/your-1.svg"       # optional preview image
     caption: "Optional caption shown under the video."
+
+metrics:                                       # optional, two to four headline figures
+  - value: "12"
+    label: "Systems shipped"
 
 objectives:                                    # optional bullet list
   - "What the project set out to achieve."

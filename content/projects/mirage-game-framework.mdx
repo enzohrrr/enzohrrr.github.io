@@ -1,239 +1,224 @@
 ---
 title: "Mirage Game Framework"
-summary: "A modular, server-authoritative gameplay framework for Unreal Engine 5.8. Twenty-six C++ modules covering combat, AI, inventory, crafting, quests, dialogue, saving, online sessions and UI, with measured performance budgets and over a thousand automation tests."
-date: "2026-09-13"
+summary: "A modular, server-authoritative gameplay framework for Unreal Engine 5.8, and the shared foundation of two games in development."
+date: "2026-12-14"
+period: "2025 – Present"
 role: "Framework Architect & Programmer"
 technologies:
   - "C++"
   - "Unreal Engine 5.8"
   - "Gameplay Ability System"
-  - "Iris Replication"
+  - "Iris & Push-Model Replication"
   - "StateTree"
   - "Mover"
+  - "Gameplay Cameras"
   - "Epic Online Services"
-  - "Gameplay Tags"
-  - "Geometry Processing"
-  - "Unreal Automation Spec"
+  - "Automation Spec"
   - "Unreal Insights"
 categories:
   - "Unreal Engine"
   - "C++"
   - "Multiplayer"
-  - "Networking"
+  - "Frameworks"
   - "Gameplay"
   - "Tools"
-  - "Frameworks"
 tags:
-  - "Framework"
+  - "Modular Architecture"
   - "Server-Authoritative"
   - "Replication"
-  - "Iris"
   - "Lag Compensation"
-  - "GAS"
-  - "Combat"
   - "AI"
-  - "AI Director"
-  - "StateTree"
-  - "Inventory"
-  - "Crafting"
-  - "Quests"
-  - "Dialogue"
-  - "Save System"
-  - "Online Sessions"
-  - "Dismemberment"
+  - "Persistence"
+  - "Online Services"
   - "Editor Tooling"
   - "Automated Testing"
   - "Profiling"
-  - "Modular Architecture"
-  - "Data-Driven"
+metrics:
+  - value: "63"
+    label: "C++ modules"
+  - value: "340k"
+    label: "Lines of C++"
+  - value: "5,400+"
+    label: "Automated test cases"
+  - value: "2"
+    label: "Games built on it"
 objectives:
-  - "Provide the gameplay systems an online action RPG needs, with server authority and replication designed in from the start."
-  - "Extend by composition: a new capability is a fragment, a data asset or a component, not a change to the core."
-  - "Keep modules independent, so a project can use one system without taking the others."
-  - "Base performance decisions on measurements taken on the server, not on estimates."
-results:
-  - "26 modules (20 runtime, 4 editor, 2 development) in 1,742 C++ files and about 196,000 lines, with no circular module dependencies."
-  - "Push-model replication on every replicated property, with per-player data sent only to the players who can use it."
-  - "91 automation specs and 1,073 test cases, most running against a real UWorld and game instance rather than mocks."
-  - "62 instrumented systems and 14 memory pools reporting to Unreal Insights, stat counters and budget reports, including on a dedicated server."
-  - "Record-based save backend with optimistic concurrency, entity leases and an append-only item ledger."
-  - "Shared foundation of two games in development: an online listen-server project and a single-player project."
+  - "Cover the gameplay systems an online action game needs, with server authority and replication designed in from the start."
+  - "Decouple systems through shared contracts and data, not direct references."
+  - "Back performance and correctness claims with measurements and tests."
 featured: true
 ---
 
 ## Overview
 
-Mirage Game Framework (MGF) is a C++ plugin for Unreal Engine 5.8 that
-provides the gameplay layer of an online action RPG: combat, AI, inventory and
-equipment, containers and loot, crafting, quests, dialogue, saving, online
-sessions, UI and editor tooling.
+Mirage Game Framework (MGF) is a C++ plugin that provides the gameplay layer of
+an action game: combat, AI, items, world interaction, narrative, saving, online
+services, presentation and editor tooling.
 
-It started as two separate plugins, one for inventory and one for combat, and
-became a single architecture that two games in development now build on.
+Two games in development are built on it: an online game hosted on a listen
+server through Epic Online Services, and a single-player game. Both build from
+the same framework repository, so a fix reaches both.
 
-## Design principles
+Server authority is the default for all gameplay state. A client sends a
+request; the server validates it and changes the replicated state. The
+framework targets dedicated servers, and its networked tests run one.
 
-1. **Composition over inheritance.** An item is a data asset holding a list of
-   fragments, each adding one capability (stackable, equippable, craftable,
-   firearm). Components reach actors through data-driven composition recipes
-   instead of being placed by hand on Blueprints.
-2. **Server authority.** Clients send requests; the server validates them and
-   changes the replicated state. A client never changes gameplay state on its
-   own.
-3. **Gameplay tags as identifiers.** Slots, weapon types, states, factions and
-   message channels are native `FGameplayTag`s declared in C++, so adding one is
-   a data change rather than an enum edit.
-4. **Data-driven content.** Designers author items, recipes, quests, dialogue,
-   AI archetypes and death profiles as assets. Programmers extend the systems
-   that read them.
-5. **Measure before optimizing.** Periodic sweeps and server hot paths are
-   instrumented, and budgets are written from recorded baselines.
+## Systems
+
+Runtime modules, grouped by domain. Each system's editor tools live in a
+separate editor module.
+
+| Domain | Modules | Scope |
+| --- | --- | --- |
+| **Core** | Foundation, Gameplay Framework, Save | Shared services and contracts, character and controller bases, server-side saving. |
+| **Online** | Online, Online EOS | Sign-in, sessions and parties behind a backend contract, implemented on Epic Online Services. |
+| **Combat** | Combat, Hitbox, Dismemberment, Destruction | Melee combos on GAS, data-driven firearms, blocking, hit detection, lag compensation, runtime dismemberment, destructible props. |
+| **AI** | AI | StateTree behaviors, perception, squads, attack coordination, investigation, population streaming, distance-based LOD, an AI director. |
+| **Items** | Inventory, Container, Craft | Items built from fragments, equipment, containers and loot, crafting queues and stations. |
+| **World** | Interaction, Mechanism, Lighting, Tools | Interaction detection; doors, locks and other mechanisms; day and night lighting; spline mesh placement. |
+| **Narrative** | Quest, Dialogue, Cinematic | Quests, branching dialogue, gameplay cinematics on Level Sequences. |
+| **Character** | Animation, Movement, Camera | Data-driven animation layers, Mover-based movement, Gameplay Cameras rigs, camera shots, lock-on. |
+| **Presentation** | UI, Inventory UI, Settings, Loading Screen, Audio, Feedback, NVIDIA | Layered UI and notifications, inventory screens, data-driven player settings, loading screens, music and footsteps, screen effects, DLSS and Reflex. |
+| **Assembly** | Integration, Cheat | Player and AI characters, game mode, cross-system bridges; server-authoritative cheats, excluded from Shipping. |
 
 ## Architecture
 
-Modules are organized in tiers, and dependencies only point downward.
-`MirageFoundationModule` depends on the engine alone and holds the shared
-services: stats, damage, factions, spatial hashing, the message bus, lag
-compensation, component resolution, actor pooling and profiling. Gameplay
-modules build on it without depending on each other. `MirageIntegrationModule`
-is the only runtime module that combines several of them, and holds the base
-characters, controllers and cross-system bridges.
+Three rules keep 63 modules maintainable.
 
-| Module | Responsibility |
-| --- | --- |
-| **Foundation** | Stats and modifiers, damage pipeline, factions, lag compensation, RPC rate limiting, actor pooling, asset residency, lifecycle and death, item ledger, profiling. |
-| **Save** | Server-side save orchestration over a swappable storage backend, with slot saves and per-record saves. |
-| **Animation** | Data-driven animation layering: bone masks portable across skeletons, overlays and linked layer sets, built on stock engine nodes. |
-| **Movement** | Mover-based character movement, offered alongside the Character Movement Component. |
-| **Online** | Backend-agnostic sessions, parties, sign-in and overlay, split by capability. |
-| **OnlineEOS** | Epic Online Services implementation of the online contract. |
-| **UI** | Layered UI stack, notification queue, screen-space indicators, menu navigation, themes, nameplates. |
-| **AI** | StateTree nodes, perception and awareness, squads, patrols, population budget, significance LOD, AI director. |
-| **Combat** | GAS combo trees, melee actions, firearms with hitscan and projectile modes, ballistics, hit-stop, camera shake. |
-| **Hitbox** | Animation-driven hit detection, projectiles, damage volumes, hit zones resolved per skeleton. |
-| **Dismemberment** | Runtime severing of any bone on any skeletal mesh, with optional generated cut geometry. |
-| **Inventory** | Items and fragments, per-copy instance data, equipment, overflow escrow, item store contract. |
-| **Container** | Containers and loot generation, with contents replicated only to the player viewing them. |
-| **Craft** | Server-side crafting queues, stations, quality tiers, recipe discovery, offline progress. |
-| **Interaction** | Server-side candidate detection on a spatial grid, multi-point interactables, interaction sessions. |
-| **Quest** | Quest definitions kept separate from per-player progress, event-indexed objectives. |
-| **Dialogue** | Branching conversations, server-validated choices, cinematic shot framing. |
-| **Audio** | Music and ambient directors, audio zones, gameplay sound routing. |
-| **Camera** | Camera modes and rigs on Gameplay Cameras, lock-on, per-player preferences. |
-| **Cheat** | Server-authoritative cheat commands with permission levels and an audit log, excluded from Shipping. |
-| **Integration** | Base classes, cross-system bridges, actor composition, dropping and picking up items. |
-| **GameFrameworkEditor** | Editor mode, asset factories and asset actions, component visualizers. |
-| **QuestEditor** | Node-based quest graph editor. |
-| **DialogueEditor** | Node-based dialogue editor with shot preview and an embedded Sequencer timeline. |
-| **EditorAutomation** | Content Browser folder colors applied automatically from project rules. |
-| **Test** | Automation specs, test harnesses and test doubles. |
+- **Dependencies point down.** The foundation depends only on the engine, and
+  everything else builds on it. Systems are wired together in one assembly
+  tier. Leaf modules, such as screen feedback and inventory screens, listen to
+  gameplay without gameplay knowing they exist.
+- **Systems meet through contracts.** Interfaces and a message bus in the
+  foundation let systems cooperate without linking. The save module finds what
+  to save through an interface; the crosshair reads the held weapon through
+  another, without naming a combat class.
+- **Composition over inheritance.** An item is a data asset made of fragments:
+  stackable, equippable, firearm. Components reach actors through data-driven
+  composition recipes, so the character base classes carry nothing a single
+  system needs.
 
-## Gameplay systems
+Tooling enforces these rules. A CI lane checks that every module declares the
+dependencies its code uses, and boundary specs fail when a module reaches a
+tier it must not depend on.
 
-- **Combat.** Combo trees resolve abstract inputs against the equipped weapon,
-  with direction, hold and timing conditions per step. Abilities run as GAS
-  `LocalPredicted`, so an attack starts on the frame of input and the server
-  validates it. A character with nothing equipped attacks with a natural weapon
-  (claws, fists) through the same resolution path.
-- **Firearms.** One component drives every firearm from data: hitscan or
-  projectile, stance-based spread, recoil patterns, damage falloff and armor
-  penetration. The ballistics model is a pure function library, so the client
-  and the server compute the same spread cone.
-- **AI.** StateTree behaviors with perception, awareness and suspicion, squads
-  that share stimuli, patrols and tactical positioning. A significance system
-  lowers decision rate, replication rate and network activity with distance. An
-  AI director steers one hunting creature by sending it to areas of interest
-  rather than to the player's exact position.
-- **Dismemberment.** Any bone can be severed at runtime without pre-cut meshes.
-  The server replicates only which parts are gone. Clients collapse the limb at
-  the cut and can generate a capped mesh piece off the game thread, cached per
-  mesh so identical creatures reuse the result.
-- **Quests and dialogue.** Definitions are shared assets, and a player's
-  progress is a small replicated record. Dialogue replicates node indices and a
-  bitmask of available choices, never text, and the server checks each choice
-  before applying it.
-- **Crafting.** Recipes are built from requirement, cost and output fragments.
-  Queue progress is based on timestamps rather than per-tick replication, and
-  carries over saves, reloads and offline time.
+Editor code lives in separate modules, so a packaged game carries none of it.
+Content is data: items, recipes, quests, dialogue, AI archetypes, mechanisms and
+settings pages are assets that designers author.
 
-## Networking
+## Engineering highlights
 
-- **Push-model replication** on every replicated property, with FastArray
-  serialization for collections.
-- **Data split by audience.** Equipment sends the full item record to its owner
-  and only the slot and item ID to other players. Container contents go only to
-  the player who opened the container. A player's GAS montages and cues travel
-  on the pawn instead of the always-relevant PlayerState, so distant players do
-  not receive them.
-- **Iris support** with prioritizer tiers per actor type, distance bands that
-  match the AI significance bands, and tests that check the configuration
-  against the code.
-- **Lag compensation** for hitscan shots and melee sweeps, using a fixed-size
-  history buffer per actor. Timestamps ahead of the server are rejected and old
-  timestamps are clamped.
-- **RPC rate limiting** per connection and per request category, resolved in
-  constant time, with throttled feedback to the client.
-- **Online services** behind an abstract backend, with the EOS implementation in
-  its own module and credentials kept in each project's configuration.
+### Replication sized to its audience
 
-## Persistence
+Every replicated property uses push-model replication, and collections use
+FastArray serialization. Each piece of state reaches only the players who need
+it:
 
-The save module has no knowledge of gameplay modules. A system becomes saveable
-by implementing a Foundation interface or by marking properties with `SaveGame`.
+- An observer receives the item ID of what a player wears; only the owner
+  receives the full item record.
+- Container contents go only to the player who opened the container.
+- Dialogue sends node indices and a choice bitmask, never text.
+- A player's ability montages and cues travel on the pawn, not on the
+  always-relevant player state.
 
-- **Two granularities.** Whole-world slot saves for single-player, with Oodle
-  compression, checksums, backups, version migration and World Partition
-  support. Per-record saves for online play, where each player or entity is
-  written on its own.
-- **Concurrency.** Record writes carry a revision and are rejected on conflict
-  instead of overwriting newer data. Entity leases stop two servers from owning
-  the same character. Writes to the same record are queued and merged.
-- **Asynchronous API.** Every record operation has an asynchronous form, so a
-  database or cloud backend never blocks a server frame.
-- **Item ledger.** An append-only journal records every server-side item
-  movement with its source, destination and reason, and detects gaps in its own
-  sequence.
+A CI lane runs the networked specs twice: on the legacy path with dirty-state
+validation, and under Iris.
 
-## Performance and testing
+### Lag compensation for guns and blades
 
-A single `MGF_PERF_SCOPE` line reports to Unreal Insights, the engine's stat
-counters and the framework's own accumulator. Memory pools and per-connection
-bandwidth are recorded through the same system, and `mgf.perf.baseline` writes
-the timing, memory and bandwidth figures to a document that budgets are written
-from.
+Shots and melee swings are judged against where targets stood when the
+attacker acted. Both use one rewind system: a melee sweep is tested against the
+same recorded history as a bullet. Timestamps from the future are refused and
+stale ones clamped, and a melee rewind is measured by the server from the
+attacker's own connection. Histories are fixed-size rings, recorded only for
+actors a remote player could attack, and no query allocates memory.
 
-One measurement changed a design decision. A 36-creature test session showed
-StateTree decisions taking 95% of the framework's frame time. The engine reset
-the tick interval set by the significance system after every tick, so every
-agent was deciding every frame. The component now reapplies its interval after
-the engine's own update.
+### A server that skips presentation
 
-Tests are automation specs. World-backed specs create a real `UWorld` and game
-instance, so components and subsystems run their normal lifecycle. Key specs
-are checked by mutation: the code under test is deliberately broken to confirm
-the test fails.
+A dedicated server draws nothing, so it should not pay for animation. On a
+machine that does not render, skeletal meshes only advance their montages.
+Systems that need bones request them and release them: a hitbox window, a held
+firearm, an AI agent at full detail. A hitbox window can also sweep along socket
+paths baked from its animation, with no pose at all.
+
+### AI that scales with distance
+
+Each agent sits in one of five significance tiers, set by its distance to the
+nearest player. The tier decides how often the agent thinks, replicates and
+ticks its body; dormant agents stop deciding and go net-dormant. Tiers are
+recomputed ten times a second over a spatial grid of players, with no per-agent
+timers.
+
+Combat is coordinated outside the agents. A target holds attack tokens, a heavy
+attack costs more than a swipe, and an agent without a token keeps circling, so
+a pack takes turns instead of piling on.
+
+### Profiling that found a silent bug
+
+One `MGF_PERF_SCOPE` line reports to Unreal Insights, the engine's stat
+counters and the framework's own accumulator, including on a dedicated server.
+Budgets are data, written only from a recorded baseline.
+
+A 36-creature session showed StateTree decisions taking 95% of the framework's
+cost. The engine's StateTree component reset its tick interval after every
+tick, so every agent decided every frame while the settings looked correct. The
+fix reapplies the interval after the engine's own update.
+
+### Saves built for online play
+
+The save module knows no gameplay module: a system becomes saveable through a
+foundation interface or by marking properties `SaveGame`. It writes world slots
+for single-player and individual records for online play, over a swappable
+storage backend.
+
+- **Optimistic concurrency.** Every write carries the revision it expects; a
+  mismatch is a conflict, never a silent overwrite.
+- **Entity leases.** One character is owned by one server at a time.
+- **Transfer journal.** An item moving between two records is one event in
+  storage, not two writes a crash can separate.
+- **Asynchronous API.** Every server operation has an asynchronous form, so a
+  database backend never stalls a frame.
+
+### Online services behind contracts
+
+Sign-in, sessions, parties and the overlay are separate capabilities of one
+backend, selected per project in settings. No online type appears in a public
+header, and Epic Online Services lives in its own module that nothing else
+depends on. Each request has a deadline: a late answer is undone or announced,
+never delivered to a caller that has moved on. A server verifies each joining
+player's EOS token against its own product, sandbox and deployment.
+
+## Testing and CI
+
+- **5,400+ test cases in 368 specs**, in a separate plugin of editor-only
+  modules, so tests never ship in a game.
+- **Real worlds, real networking.** World-backed specs build a `UWorld` and a
+  game instance. Networked specs run a dedicated server and its clients in one
+  editor process.
+- **Mutation-checked.** Key specs are proven by breaking the code they test and
+  confirming they fail.
+- **One CI script.** Lanes cover dependencies, editor, game and server builds,
+  automation, networking and cooking. A lane that cannot run is reported as not
+  run, never as passed.
 
 ## Editor tooling
 
-- An editor mode that groups the framework's live pages (cheats, saves,
-  profiler, memory, stats, combat, AI significance, AI director, UI) under five
-  categories: Session, Performance, Character, World and Presentation.
-- Quest and dialogue graph editors. The dialogue editor previews shots with the
-  runtime camera solver and embeds a Sequencer timeline per node.
-- 43 asset factories, component visualizers for patrol routes and interaction
-  points, and 14 Gameplay Debugger categories that collect on the server.
-- A content audit that reports asset types with no content, and content the
-  Asset Manager cannot find.
-
-## Source tree
-
-<MgfFileTree />
+- **Mirage Tool Mode.** An editor mode beside Landscape and Foliage that hosts
+  every diagnostic and setup page, with a Create palette that places framework
+  actors by click and drag.
+- **Graph editors** for quests and dialogue.
+- **Icon Creator**, which renders meshes, Blueprints and items into UI icons.
+  Its standalone edition is [Mirage Icon Creator](/products/mirage-icon-creator/).
+- **Setup libraries** that script what the editor only exposes by hand:
+  StateTree, Gameplay Cameras and material wiring.
+- **Server-side debugging.** Gameplay Debugger categories collect on the
+  server, and cheats are permission-checked, rate-limited and logged.
 
 ## Roadmap
 
 - **Server topology.** A world router for instance lifetime, capacity and
-  handoff between server processes.
+  handoff between server processes, with no state loss and no double ownership.
 - **Genre systems.** Progression, threat tables, groups, economy and social
   features.
-- **Networked testing.** Automated tests on a live listen-server session, run
-  on every framework commit.
+- **Continuous integration** on every framework commit, with wider networked
+  coverage.

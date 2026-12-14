@@ -7,6 +7,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
 import type { ProjectMeta } from "@/content-layer/types";
+import { cn } from "@/lib/utils";
 
 export function FeaturedProjects({ projects }: { projects: ProjectMeta[] }) {
   if (projects.length === 0) return null;
@@ -28,7 +29,12 @@ export function FeaturedProjects({ projects }: { projects: ProjectMeta[] }) {
           </Reveal>
         </div>
 
-        <Stagger className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger
+          className={cn(
+            "mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2",
+            projects.length >= 3 && "lg:grid-cols-3"
+          )}
+        >
           {projects.map((project) => (
             <StaggerItem key={project.slug}>
               <ProjectCard project={project} />
