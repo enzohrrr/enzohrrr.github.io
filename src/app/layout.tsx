@@ -5,33 +5,34 @@ import { BackToTop } from "@/components/layout/back-to-top";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
-import { MotionProvider } from "@/components/motion-provider";
+import { SkipLink } from "@/components/layout/skip-link";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE } from "@/data/site";
 import { buildMetadata } from "@/lib/seo";
-import { siteConfig } from "@/lib/site-config";
 
 import "./globals.css";
 
-const sans = Inter({
+const MAIN_CONTENT_ID = "main";
+
+const sansFont = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const monoFont = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
+  metadataBase: new URL(SITE.url),
   ...buildMetadata(),
   title: {
-    default: `${siteConfig.name} — ${siteConfig.role}`,
-    template: `%s — ${siteConfig.name}`,
+    default: `${SITE.name} — ${SITE.role}`,
+    template: `%s — ${SITE.name}`,
   },
 };
 
@@ -44,33 +45,27 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${sans.variable} ${mono.variable} h-full`}
+      data-scroll-behavior="smooth"
+      className={`${sansFont.variable} ${monoFont.variable} h-full`}
     >
-      <body className="flex min-h-full flex-col font-sans">
+      <body className="relative flex min-h-full flex-col font-sans">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
-          <MotionProvider>
-            <TooltipProvider delayDuration={200}>
-              <a
-                href="#main"
-                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-              >
-                Skip to content
-              </a>
-              <ScrollProgress />
-              <Header />
-              <main id="main" className="flex-1">
-                {children}
-              </main>
-              <Footer />
-              <BackToTop />
-              <Toaster richColors position="bottom-right" />
-            </TooltipProvider>
-          </MotionProvider>
+          <SkipLink targetId={MAIN_CONTENT_ID} />
+          <ScrollProgress />
+          <Header />
+
+          <main id={MAIN_CONTENT_ID} className="flex-1">
+            {children}
+          </main>
+
+          <Footer />
+          <BackToTop />
+          <Toaster richColors position="bottom-right" />
         </ThemeProvider>
       </body>
     </html>

@@ -2,10 +2,9 @@ import { ImageResponse } from "next/og";
 
 import { OgMark } from "@/components/seo/og-mark";
 import type { ProjectMeta } from "@/content-layer/types";
-import { brandColors } from "@/lib/brand";
-import { siteConfig } from "@/lib/site-config";
+import { BRAND_COLORS } from "@/lib/brand";
+import { SITE } from "@/data/site";
 
-/** Open Graph card for a project or product detail page (1200 x 630). */
 export function renderProjectOgImage(
   project: ProjectMeta | null,
   fallbackTitle: string
@@ -35,10 +34,10 @@ export function renderProjectOgImage(
               display: "flex",
               marginLeft: 20,
               fontSize: 28,
-              color: brandColors.accentOnDark,
+              color: BRAND_COLORS.accentOnDark,
             }}
           >
-            {siteConfig.name}
+            {SITE.name}
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>

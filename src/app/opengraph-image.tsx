@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
 
 import { OgMark } from "@/components/seo/og-mark";
-import { brandColors } from "@/lib/brand";
-import { siteConfig } from "@/lib/site-config";
+import { BRAND_COLORS } from "@/lib/brand";
+import { SITE } from "@/data/site";
 
 export const dynamic = "force-static";
-export const alt = `${siteConfig.name} — ${siteConfig.role}`;
+export const alt = `${SITE.name} — ${SITE.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -32,18 +32,18 @@ export default function OpengraphImage() {
               display: "flex",
               marginLeft: 20,
               fontSize: 28,
-              color: brandColors.accentOnDark,
+              color: BRAND_COLORS.accentOnDark,
             }}
           >
-            {siteConfig.url.replace(/^https?:\/\//, "")}
+            {SITE.url.replace(/^https?:\/\//, "")}
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: "-0.03em" }}>
-            {siteConfig.name}
+            {SITE.name}
           </div>
-          <div style={{ marginTop: 12, fontSize: 40, color: brandColors.accentOnDark }}>
-            {siteConfig.role}
+          <div style={{ marginTop: 12, fontSize: 40, color: BRAND_COLORS.accentOnDark }}>
+            {SITE.role}
           </div>
           <div
             style={{
@@ -54,7 +54,7 @@ export default function OpengraphImage() {
               lineHeight: 1.4,
             }}
           >
-            {siteConfig.tagline}
+            {SITE.tagline}
           </div>
         </div>
       </div>

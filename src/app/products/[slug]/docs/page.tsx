@@ -6,14 +6,17 @@ import { notFound } from "next/navigation";
 
 import { FabIcon } from "@/components/brand-icons";
 import { Container } from "@/components/layout/container";
+import { PageHeader } from "@/components/page-header";
 import { Toc } from "@/components/projects/toc";
 import { Button } from "@/components/ui/button";
-import { getDocBySlug, getDocSlugs } from "@/content-layer/docs";
+import { getDocBySlug, getDocSlugs, type Doc } from "@/content-layer/docs";
 import { extractHeadings } from "@/content-layer/headings";
 import { MdxContent } from "@/content-layer/mdx";
 import { buildMetadata } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+const DOC_IMAGE_SIZES = "(max-width: 1200px) 100vw, 1152px";
 
 export function generateStaticParams() {
   return getDocSlugs().map((slug) => ({ slug }));
@@ -32,6 +35,25 @@ export async function generateMetadata({
     path: doc.href,
     type: "article",
   });
+}
+
+function DocHeader({ doc }: { doc: Doc }) {
+  return (
+    <PageHeader eyebrow="Documentation" title={doc.title} lead={doc.summary}>
+      <p className="mt-4 font-mono text-sm text-muted-foreground">
+        {doc.version}
+      </p>
+
+      {doc.fab && (
+        <Button asChild size="lg" className="mt-7">
+          <a href={doc.fab} target="_blank" rel="noopener noreferrer">
+            <FabIcon className="size-4" />
+            Get it on Fab
+          </a>
+        </Button>
+      )}
+    </PageHeader>
+  );
 }
 
 export default async function DocPage({ params }: PageProps) {
@@ -56,29 +78,7 @@ export default async function DocPage({ params }: PageProps) {
           </Link>
         </Button>
 
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-brand">
-          Documentation
-        </p>
-        <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-tight md:text-5xl">
-          {doc.title}
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-          {doc.summary}
-        </p>
-        <p className="mt-4 font-mono text-sm text-muted-foreground">
-          {doc.version}
-        </p>
-
-        {doc.fab && (
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <a href={doc.fab} target="_blank" rel="noopener noreferrer">
-                <FabIcon className="size-4" />
-                Get it on Fab
-              </a>
-            </Button>
-          </div>
-        )}
+        <DocHeader doc={doc} />
 
         {doc.image && (
           <Image
@@ -86,8 +86,8 @@ export default async function DocPage({ params }: PageProps) {
             alt={doc.image.alt}
             width={doc.image.width}
             height={doc.image.height}
-            priority
-            sizes="(max-width: 1200px) 100vw, 1152px"
+            preload
+            sizes={DOC_IMAGE_SIZES}
             className="mt-12 h-auto w-full rounded-2xl border"
           />
         )}
@@ -96,6 +96,7 @@ export default async function DocPage({ params }: PageProps) {
           <div className="lg:col-span-2">
             <MdxContent source={doc.body} />
           </div>
+
           <aside className="lg:col-span-1">
             <div className="lg:sticky lg:top-24">
               <Toc headings={headings} />

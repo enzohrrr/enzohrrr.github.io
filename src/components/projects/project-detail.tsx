@@ -10,19 +10,18 @@ import { Toc } from "@/components/projects/toc";
 import { ProjectJsonLd } from "@/components/seo/json-ld";
 import { extractHeadings } from "@/content-layer/headings";
 import { MdxContent } from "@/content-layer/mdx";
-import type { Project, ProjectMeta } from "@/content-layer/types";
+import type { AdjacentProjects, Project } from "@/content-layer/types";
 
-/** Detail page body shared by projects and products. */
 export function ProjectDetail({
   project,
-  prev,
-  next,
+  adjacentProjects,
 }: {
   project: Project;
-  prev: ProjectMeta | null;
-  next: ProjectMeta | null;
+  adjacentProjects: AdjacentProjects;
 }) {
   const headings = extractHeadings(project.body);
+  const hasMetrics = project.metrics.length > 0;
+  const hasGallery = project.gallery.length > 0;
 
   return (
     <article className="pb-12">
@@ -30,13 +29,13 @@ export function ProjectDetail({
       <ProjectHero project={project} />
 
       <Container className="mt-12 md:mt-16">
-        {project.metrics.length > 0 && (
+        {hasMetrics && (
           <div className="mb-16">
             <ProjectMetrics metrics={project.metrics} />
           </div>
         )}
 
-        {project.gallery.length > 0 && (
+        {hasGallery && (
           <div className="mb-16">
             <ProjectGallery images={project.gallery} />
           </div>
@@ -45,11 +44,7 @@ export function ProjectDetail({
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-16">
           <div className="space-y-14 lg:col-span-2">
             <ObjectivesList objectives={project.objectives} />
-
-            <div className="max-w-none">
-              <MdxContent source={project.body} />
-            </div>
-
+            <MdxContent source={project.body} />
             <ProjectVideos videos={project.videos} />
             <ResultsList results={project.results} />
           </div>
@@ -65,7 +60,7 @@ export function ProjectDetail({
           </aside>
         </div>
 
-        <ProjectNav prev={prev} next={next} />
+        <ProjectNav adjacentProjects={adjacentProjects} />
       </Container>
     </article>
   );

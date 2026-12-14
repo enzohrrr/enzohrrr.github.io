@@ -1,113 +1,120 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { ProjectCard } from "@/components/projects/project-card";
 import type { Category } from "@/content-layer/schema";
 import type { ProjectMeta } from "@/content-layer/types";
 import { cn } from "@/lib/utils";
 
-type Facet = { category: Category; count: number };
+type CategoryFacet = { category: Category; count: number };
+
+function FilterChip({
+  isActive,
+  count,
+  onClick,
+  children,
+}: {
+  isActive: boolean;
+  count: number;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={isActive}
+      className={cn(
+        "inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm transition-colors active:translate-y-px pointer-coarse:min-h-11",
+        isActive
+          ? "border-foreground bg-foreground text-background"
+          : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+      )}
+    >
+      {children}
+      <span className="ml-1.5 text-xs opacity-70">{count}</span>
+    </button>
+  );
+}
+
+function toggleCategory(
+  selectedCategories: Set<Category>,
+  category: Category
+): Set<Category> {
+  const nextCategories = new Set(selectedCategories);
+
+  if (nextCategories.has(category)) nextCategories.delete(category);
+  else nextCategories.add(category);
+
+  return nextCategories;
+}
 
 export function ProjectsExplorer({
   projects,
   facets,
 }: {
   projects: ProjectMeta[];
-  facets: Facet[];
+  facets: CategoryFacet[];
 }) {
-  const [selected, setSelected] = useState<Set<Category>>(new Set());
+  const [selectedCategories, setSelectedCategories] = useState<Set<Category>>(
+    new Set()
+  );
 
-  const toggle = (category: Category) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(category)) next.delete(category);
-      else next.add(category);
-      return next;
-    });
+  const [hasChangedFilter, setHasChangedFilter] = useState(false);
+
+  const applyFilter = (nextCategories: Set<Category>) => {
+    setHasChangedFilter(true);
+    setSelectedCategories(nextCategories);
   };
 
-  const filtered = useMemo(() => {
-    if (selected.size === 0) return projects;
-    return projects.filter((p) =>
-      p.categories.some((c) => selected.has(c))
-    );
-  }, [projects, selected]);
+  const hasNoFilter = selectedCategories.size === 0;
+  const visibleProjects = hasNoFilter
+    ? projects
+    : projects.filter((project) =>
+        project.categories.some((category) => selectedCategories.has(category))
+      );
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by category">
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Filter projects by category"
+      >
         <FilterChip
-          active={selected.size === 0}
-          onClick={() => setSelected(new Set())}
+          isActive={hasNoFilter}
+          count={projects.length}
+          onClick={() => applyFilter(new Set())}
         >
           All
-          <span className="ml-1.5 text-xs opacity-60">{projects.length}</span>
         </FilterChip>
+
         {facets.map(({ category, count }) => (
           <FilterChip
             key={category}
-            active={selected.has(category)}
-            onClick={() => toggle(category)}
+            isActive={selectedCategories.has(category)}
+            count={count}
+            onClick={() => applyFilter(toggleCategory(selectedCategories, category))}
           >
             {category}
-            <span className="ml-1.5 text-xs opacity-60">{count}</span>
           </FilterChip>
         ))}
       </div>
 
-      <motion.div
-        layout
-        className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <AnimatePresence mode="popLayout">
-          {filtered.map((project) => (
-            <motion.div
-              key={project.slug}
-              layout
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <ProjectCard project={project} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {visibleProjects.map((project) => (
+          <div key={project.slug} className={cn(hasChangedFilter && "animate-crossfade")}>
+            <ProjectCard project={project} titleTag="h2" isAboveFold />
+          </div>
+        ))}
+      </div>
 
-      {filtered.length === 0 && (
+      {visibleProjects.length === 0 && (
         <p className="mt-16 text-center text-muted-foreground">
           No projects match the selected filters.
         </p>
       )}
     </div>
-  );
-}
-
-function FilterChip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active
-          ? "border-foreground bg-foreground text-background"
-          : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
-      )}
-    >
-      {children}
-    </button>
   );
 }

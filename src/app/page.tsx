@@ -5,14 +5,16 @@ import { Hero } from "@/components/home/hero";
 import { PersonJsonLd } from "@/components/seo/json-ld";
 import { getFeaturedProjects } from "@/content-layer/projects";
 
+const FEATURED_PROJECT_LIMIT = 3;
+
 export default function HomePage() {
-  const featured = getFeaturedProjects(3);
+  const featuredProjects = getFeaturedProjects(FEATURED_PROJECT_LIMIT);
 
   return (
     <>
       <PersonJsonLd />
       <Hero />
-      <FeaturedProjects projects={featured} />
+      <FeaturedProjects projects={featuredProjects} />
       <Expertise />
       <Cta />
     </>

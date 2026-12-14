@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 
 import { Container } from "@/components/layout/container";
-import { FadeIn } from "@/components/motion";
+import { RiseIn } from "@/components/motion";
+import { PageHeader } from "@/components/page-header";
 import { ProjectsExplorer } from "@/components/projects/projects-explorer";
 import { getAllProjects, getCategoryFacets } from "@/content-layer/projects";
 import { buildMetadata } from "@/lib/seo";
+
+const LIST_ENTRANCE_DELAY_MS = 100;
 
 export const metadata: Metadata = buildMetadata({
   title: "Projects",
@@ -14,28 +17,22 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function ProjectsPage() {
-  const projects = getAllProjects();
-  const facets = getCategoryFacets();
-
   return (
     <Container className="py-16 md:py-24">
-      <FadeIn>
-        <header className="max-w-2xl">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-brand">
-            Work
-          </p>
-          <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
-            Projects
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-            Gameplay systems, multiplayer, and tools I&apos;ve built.
-          </p>
-        </header>
-      </FadeIn>
+      <RiseIn>
+        <PageHeader
+          eyebrow="Work"
+          title="Projects"
+          lead="Gameplay systems, multiplayer, and tools I've built."
+        />
+      </RiseIn>
 
-      <FadeIn delay={0.1} className="mt-12">
-        <ProjectsExplorer projects={projects} facets={facets} />
-      </FadeIn>
+      <RiseIn delayMs={LIST_ENTRANCE_DELAY_MS} className="mt-12">
+        <ProjectsExplorer
+          projects={getAllProjects()}
+          facets={getCategoryFacets()}
+        />
+      </RiseIn>
     </Container>
   );
 }

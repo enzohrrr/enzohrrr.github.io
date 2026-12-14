@@ -1,55 +1,59 @@
 import type { ProjectMeta } from "@/content-layer/types";
-import { siteConfig } from "@/lib/site-config";
+import { SITE } from "@/data/site";
+import { SOCIAL_LINKS } from "@/data/social-links";
 
-/** Renders a JSON-LD script tag. Safe: data is our own, not user input. */
-function JsonLdScript({ data }: { data: Record<string, unknown> }) {
+const SCHEMA_CONTEXT = "https://schema.org";
+const WEB_PROTOCOL_PATTERN = /^https?:\/\//;
+
+function JsonLdScript({ schema }: { schema: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
     />
   );
 }
 
-/** Person schema for the home/about pages. */
 export function PersonJsonLd() {
+  const profileUrls = SOCIAL_LINKS.map((link) => link.href).filter((href) =>
+    WEB_PROTOCOL_PATTERN.test(href)
+  );
+
   return (
     <JsonLdScript
-      data={{
-        "@context": "https://schema.org",
+      schema={{
+        "@context": SCHEMA_CONTEXT,
         "@type": "Person",
-        name: siteConfig.name,
-        jobTitle: siteConfig.role,
-        description: siteConfig.tagline,
-        url: siteConfig.url,
-        email: `mailto:${siteConfig.email}`,
-        sameAs: siteConfig.social
-          .filter((s) => s.icon !== "mail")
-          .map((s) => s.href),
+        name: SITE.name,
+        jobTitle: SITE.role,
+        description: SITE.tagline,
+        url: SITE.url,
+        email: `mailto:${SITE.email}`,
+        sameAs: profileUrls,
       }}
     />
   );
 }
 
-/** CreativeWork schema for a project detail page. */
 export function ProjectJsonLd({ project }: { project: ProjectMeta }) {
+  const keywords = [...project.categories, ...project.technologies].join(", ");
+  const image = project.banner ? `${SITE.url}${project.banner}` : undefined;
+
   return (
     <JsonLdScript
-      data={{
-        "@context": "https://schema.org",
+      schema={{
+        "@context": SCHEMA_CONTEXT,
         "@type": "CreativeWork",
         name: project.title,
         abstract: project.summary,
-        url: `${siteConfig.url}${project.href}`,
-        ...(project.banner && {
-          image: `${siteConfig.url}${project.banner}`,
-        }),
+        url: `${SITE.url}${project.href}`,
+        image,
         dateCreated: project.date.toISOString(),
-        keywords: [...project.categories, ...project.technologies].join(", "),
+        keywords,
         creator: {
           "@type": "Person",
-          name: siteConfig.name,
-          url: siteConfig.url,
+          name: SITE.name,
+          url: SITE.url,
         },
       }}
     />

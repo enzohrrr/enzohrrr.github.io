@@ -1,14 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Enable class-based dark mode so it works with next-themes (attribute="class"). */
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Design tokens — a sober, premium, mostly-monochrome system with a single
- * cool accent (`--brand`). Light + dark are defined explicitly; dark is the
- * default theme (set on <html> by next-themes / suppressHydrationWarning).
- */
 :root {
   --radius: 0.7rem;
 
@@ -40,11 +34,24 @@
   --input: oklch(0.916 0.002 286);
   --ring: oklch(0.6 0.17 268);
 
-  /* Brand accent — used sparingly for links, highlights, gradients. */
   --brand: oklch(0.52 0.22 268);
   --brand-foreground: oklch(0.985 0 0);
-  /* Logo tile, the same in both themes (#3555e5, as in app/icon.svg). */
   --brand-solid: oklch(0.52 0.22 268);
+
+  --z-backdrop-far: -20;
+  --z-backdrop: -10;
+  --z-raised: 10;
+  --z-header: 20;
+  --z-floating: 30;
+  --z-skip-link: 60;
+
+  --duration-entrance: 500ms;
+  --duration-crossfade: 300ms;
+  --entrance-offset: 0.75rem;
+  --stagger-step: 80ms;
+
+  --banner-height: clamp(20rem, 48vh, 34rem);
+  --lightbox-backdrop: oklch(0 0 0 / 92%);
 }
 
 .dark {
@@ -76,7 +83,6 @@
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.6 0.18 268);
 
-  /* As saturated as sRGB allows at this lightness (#6086fc). */
   --brand: oklch(0.65 0.18 268);
   --brand-foreground: oklch(0.16 0.004 285);
 }
@@ -113,13 +119,37 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+@theme {
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --tracking-eyebrow: 0.2em;
+
+  --animate-rise: rise var(--duration-entrance) var(--ease-smooth) backwards;
+  --animate-crossfade: fade-in var(--duration-crossfade) var(--ease-smooth) backwards;
+
+  @keyframes rise {
+    from {
+      transform: translateY(var(--entrance-offset));
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
 
-  html {
-    scroll-behavior: smooth;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   body {
@@ -127,51 +157,154 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  /* Refined text selection. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   ::selection {
     background: color-mix(in oklch, var(--brand) 28%, transparent);
   }
 }
 
-/* Subtle utility: a thin top-to-bottom fade used for hero/section dividers. */
 @utility container-px {
   @apply px-5 sm:px-8 lg:px-12;
 }
 
-/*
- * Slow, seamless vertical drift for the hero blueprint grid. The grid pattern
- * repeats every 216px, so translating by exactly one period loops invisibly.
- * Disabled automatically for users who prefer reduced motion (see @layer base).
- */
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility eyebrow {
+  @apply font-mono text-xs uppercase tracking-eyebrow text-brand;
+}
+
+@utility section-label {
+  @apply text-sm font-medium uppercase tracking-wider text-muted-foreground;
+}
+
+@utility section-title {
+  @apply text-2xl font-semibold tracking-tight;
+}
+
+@layer components {
+  .reveal,
+  .stagger-item {
+    opacity: 0;
+    transform: translateY(var(--entrance-offset));
+    transition:
+      opacity var(--duration-entrance) var(--ease-smooth),
+      transform var(--duration-entrance) var(--ease-smooth);
+  }
+
+  .reveal {
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .stagger-item {
+    transition-delay: calc(var(--stagger-index, 0) * var(--stagger-step));
+  }
+
+  .reveal[data-in-view="true"],
+  [data-in-view="true"] > .stagger-item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .scroll-progress {
+    display: none;
+  }
+}
+
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes parallax-drift {
+  to {
+    transform: translateY(16%) scale(1.1);
+  }
+}
+
 @keyframes hero-grid-drift {
   from {
-    transform: translateY(-216px);
+    transform: translateY(calc(var(--hero-grid-period) * -1));
   }
   to {
     transform: translateY(0);
   }
 }
 
-.hero-grid-drift {
-  animation: hero-grid-drift 26s linear infinite;
-}
-
-/* Slowly breathing/drifting aurora glow behind the hero. */
-@keyframes aurora {
-  0% {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 0.16;
-  }
+@keyframes aurora-breathe {
   50% {
-    transform: translate(-46%, 6%) scale(1.12);
+    transform: translate(4%, 6%) scale(1.12);
     opacity: 0.24;
   }
-  100% {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 0.16;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
   }
 }
 
-.aurora {
-  animation: aurora 14s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .hero-grid-drift {
+    animation: hero-grid-drift 26s linear infinite;
+  }
+
+  .aurora {
+    animation: aurora-breathe 14s ease-in-out infinite;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .parallax-drift {
+      animation: parallax-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+@media (scripting: none) {
+  .reveal,
+  .stagger-item {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --default-transition-duration: 0ms;
+  }
+
+  .animate-rise,
+  .animate-crossfade,
+  [data-slot="sheet-overlay"],
+  [data-slot="sheet-content"] {
+    animation: none;
+  }
+
+  .reveal,
+  .stagger-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

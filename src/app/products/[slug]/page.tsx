@@ -35,6 +35,10 @@ export default async function ProductPage({ params }: PageProps) {
   const product = getProductBySlug(slug);
   if (!product) notFound();
 
-  const { prev, next } = getAdjacentProducts(slug);
-  return <ProjectDetail project={product} prev={prev} next={next} />;
+  return (
+    <ProjectDetail
+      project={product}
+      adjacentProjects={getAdjacentProducts(slug)}
+    />
+  );
 }

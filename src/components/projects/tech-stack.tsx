@@ -10,13 +10,15 @@ export function TechStack({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
-          Tech stack
-        </h2>
+        <h2 className="section-label">Tech stack</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          {technologies.map((tech) => (
-            <Badge key={tech} className="font-mono text-xs font-normal" variant="outline">
-              {tech}
+          {technologies.map((technology) => (
+            <Badge
+              key={technology}
+              variant="outline"
+              className="font-mono text-xs font-normal"
+            >
+              {technology}
             </Badge>
           ))}
         </div>
@@ -24,9 +26,7 @@ export function TechStack({
 
       {tags.length > 0 && (
         <div>
-          <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
-            Topics
-          </h2>
+          <h2 className="section-label">Topics</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {tags.map((tag) => (
               <Badge key={tag} variant="secondary" className="font-normal">

@@ -1,21 +1,67 @@
 import { ArrowLeft, BookOpen, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import type { ComponentType, SVGProps } from "react";
 
+import { AppLink } from "@/components/app-link";
 import { FabIcon, GithubIcon } from "@/components/brand-icons";
 import { Container } from "@/components/layout/container";
 import { ParallaxBanner } from "@/components/projects/parallax-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { ProjectLinks } from "@/content-layer/schema";
 import type { Project } from "@/content-layer/types";
+import { cn } from "@/lib/utils";
+
+type HeroLink = {
+  label: string;
+  href: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+};
+
+type HeroLinkCandidate = Omit<HeroLink, "href"> & { href?: string };
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   month: "long",
 });
 
-/** Immersive hero for a project detail page. */
+function getHeroLinks(links: ProjectLinks): HeroLink[] {
+  const candidates: HeroLinkCandidate[] = [
+    { label: "Get it on Fab", href: links.fab, icon: FabIcon },
+    { label: "Visit project", href: links.website, icon: ExternalLink },
+    { label: "Documentation", href: links.docs, icon: BookOpen },
+    { label: "Source", href: links.github, icon: GithubIcon },
+  ];
+
+  return candidates.flatMap(({ href, ...link }) => (href ? [{ ...link, href }] : []));
+}
+
+function HeroLinks({ links }: { links: HeroLink[] }) {
+  if (links.length === 0) return null;
+
+  return (
+    <div className="mt-7 flex flex-wrap gap-3">
+      {links.map(({ label, href, icon: Icon }, index) => (
+        <Button
+          key={href}
+          asChild
+          size="lg"
+          variant={index === 0 ? "default" : "outline"}
+        >
+          <AppLink href={href}>
+            <Icon className="size-4" />
+            {label}
+          </AppLink>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 export function ProjectHero({ project }: { project: Project }) {
-  const { links } = project;
+  const hasBanner = Boolean(project.banner);
+  const displayedDate = project.period ?? dateFormatter.format(project.date);
+
   return (
     <section className="relative">
       {project.banner && (
@@ -23,11 +69,10 @@ export function ProjectHero({ project }: { project: Project }) {
       )}
 
       <Container
-        className={
-          project.banner
-            ? "relative -mt-28 pb-4 md:-mt-36"
-            : "relative pt-28 pb-4 md:pt-36"
-        }
+        className={cn(
+          "relative pb-4",
+          hasBanner ? "-mt-28 md:-mt-36" : "pt-28 md:pt-36"
+        )}
       >
         <Button
           asChild
@@ -58,72 +103,14 @@ export function ProjectHero({ project }: { project: Project }) {
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          <span>
-            <span className="text-foreground">{project.role}</span>
-          </span>
+          <span className="text-foreground">{project.role}</span>
           <span aria-hidden className="hidden sm:inline">
             ·
           </span>
-          <span className="font-mono">
-            {project.period ?? dateFormatter.format(project.date)}
-          </span>
+          <span className="font-mono">{displayedDate}</span>
         </div>
 
-        {(links.fab || links.website || links.docs || links.github) && (
-          <div className="mt-7 flex flex-wrap gap-3">
-            {links.fab && (
-              <Button asChild size="lg">
-                <a href={links.fab} target="_blank" rel="noopener noreferrer">
-                  <FabIcon className="size-4" />
-                  Get it on Fab
-                </a>
-              </Button>
-            )}
-            {links.website && (
-              <Button asChild size="lg" variant={links.fab ? "outline" : "default"}>
-                <a
-                  href={links.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ExternalLink className="size-4" />
-                  Visit project
-                </a>
-              </Button>
-            )}
-            {links.docs && (
-              <Button
-                asChild
-                size="lg"
-                variant={links.fab || links.website ? "outline" : "default"}
-              >
-                {/^https?:\/\//.test(links.docs) ? (
-                  <a href={links.docs} target="_blank" rel="noopener noreferrer">
-                    <BookOpen className="size-4" />
-                    Documentation
-                  </a>
-                ) : (
-                  <Link href={links.docs}>
-                    <BookOpen className="size-4" />
-                    Documentation
-                  </Link>
-                )}
-              </Button>
-            )}
-            {links.github && (
-              <Button asChild size="lg" variant="outline">
-                <a
-                  href={links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <GithubIcon className="size-4" />
-                  Source
-                </a>
-              </Button>
-            )}
-          </div>
-        )}
+        <HeroLinks links={getHeroLinks(project.links)} />
       </Container>
     </section>
   );

@@ -1,38 +1,24 @@
 import type { Metadata } from "next";
 
-import { siteConfig } from "./site-config";
+import { SITE } from "@/data/site";
 
-/**
- * Centralized metadata builders so every page produces consistent,
- * SEO-complete output (canonical URL, Open Graph, Twitter cards).
- *
- * When `image` is omitted, the Open Graph image is left to Next.js'
- * file-based convention (`opengraph-image.tsx`), which injects the correct
- * (hashed, absolute) URL — including for static export.
- */
-
-type BuildMetadataArgs = {
+type PageMetadataOptions = {
   title?: string;
   description?: string;
-  /** Path relative to the site root, e.g. "/projects/foo". */
   path?: string;
-  /** Explicit OG/Twitter image; omit to use the file-based opengraph-image. */
-  image?: string;
   type?: "website" | "article";
 };
 
 export function buildMetadata({
   title,
-  description = siteConfig.tagline,
+  description = SITE.tagline,
   path = "/",
-  image,
   type = "website",
-}: BuildMetadataArgs = {}): Metadata {
-  const url = `${siteConfig.url}${path}`;
+}: PageMetadataOptions = {}): Metadata {
+  const url = `${SITE.url}${path}`;
   const resolvedTitle = title
-    ? `${title} — ${siteConfig.name}`
-    : `${siteConfig.name} — ${siteConfig.role}`;
-  const images = image ? [{ url: image }] : undefined;
+    ? `${title} — ${SITE.name}`
+    : `${SITE.name} — ${SITE.role}`;
 
   return {
     title: resolvedTitle,
@@ -43,14 +29,12 @@ export function buildMetadata({
       url,
       title: resolvedTitle,
       description,
-      siteName: siteConfig.name,
-      ...(images ? { images } : {}),
+      siteName: SITE.name,
     },
     twitter: {
       card: "summary_large_image",
       title: resolvedTitle,
       description,
-      ...(images ? { images } : {}),
     },
   };
 }

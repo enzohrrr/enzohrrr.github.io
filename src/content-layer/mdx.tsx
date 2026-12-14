@@ -1,24 +1,43 @@
 import Link from "next/link";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { Children, type ComponentProps } from "react";
+import { Children, type ComponentProps, type ReactNode } from "react";
 
 import { cn, slugify } from "@/lib/utils";
 
-function headingText(children: React.ReactNode): string {
+const LINK_CLASSES =
+  "font-medium text-brand underline underline-offset-4 decoration-brand/40 transition-colors hover:decoration-brand";
+
+function getHeadingText(children: ReactNode): string {
   return Children.toArray(children)
-    .map((c) => (typeof c === "string" ? c : ""))
+    .map((child) => (typeof child === "string" ? child : ""))
     .join("");
 }
 
-const mdxComponents = {
+function MdxLink({ className, href = "", ...props }: ComponentProps<"a">) {
+  const classes = cn(LINK_CLASSES, className);
+  const isSitePath = href.startsWith("/");
+  const isPageAnchor = href.startsWith("#");
+
+  if (isSitePath) return <Link href={href} className={classes} {...props} />;
+  if (isPageAnchor) return <a href={href} className={classes} {...props} />;
+
+  return (
+    <a
+      href={href}
+      className={classes}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...props}
+    />
+  );
+}
+
+const MDX_COMPONENTS = {
   h2: ({ className, children, ...props }: ComponentProps<"h2">) => (
     <h2
-      id={slugify(headingText(children))}
-      className={cn(
-        "scroll-mt-28 text-2xl font-semibold tracking-tight mt-14 mb-4 first:mt-0",
-        className
-      )}
+      id={slugify(getHeadingText(children))}
+      className={cn("section-title mt-14 mb-4 scroll-mt-28 first:mt-0", className)}
       {...props}
     >
       {children}
@@ -27,7 +46,7 @@ const mdxComponents = {
   h3: ({ className, ...props }: ComponentProps<"h3">) => (
     <h3
       className={cn(
-        "scroll-mt-28 text-lg font-semibold tracking-tight mt-10 mb-3",
+        "mt-10 mb-3 scroll-mt-28 text-lg font-semibold tracking-tight",
         className
       )}
       {...props}
@@ -35,40 +54,39 @@ const mdxComponents = {
   ),
   p: ({ className, ...props }: ComponentProps<"p">) => (
     <p
-      className={cn("leading-7 text-muted-foreground [&:not(:first-child)]:mt-5", className)}
+      className={cn(
+        "max-w-prose leading-relaxed text-muted-foreground [&:not(:first-child)]:mt-5",
+        className
+      )}
       {...props}
     />
   ),
-  a: ({ className, href = "", ...props }: ComponentProps<"a">) => {
-    const classes = cn(
-      "font-medium text-brand underline underline-offset-4 decoration-brand/40 hover:decoration-brand transition-colors",
-      className
-    );
-    // Site paths navigate client-side; anything else opens in a new tab.
-    return href.startsWith("/") ? (
-      <Link href={href} className={classes} {...props} />
-    ) : (
-      <a
-        href={href}
-        className={classes}
-        {...(href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-        {...props}
-      />
-    );
-  },
+  a: MdxLink,
   ul: ({ className, ...props }: ComponentProps<"ul">) => (
-    <ul className={cn("my-5 ml-5 list-disc space-y-2 text-muted-foreground marker:text-brand/60", className)} {...props} />
+    <ul
+      className={cn(
+        "my-5 ml-5 max-w-prose list-disc space-y-2 text-muted-foreground marker:text-brand/60",
+        className
+      )}
+      {...props}
+    />
   ),
   ol: ({ className, ...props }: ComponentProps<"ol">) => (
-    <ol className={cn("my-5 ml-5 list-decimal space-y-2 text-muted-foreground", className)} {...props} />
+    <ol
+      className={cn(
+        "my-5 ml-5 max-w-prose list-decimal space-y-2 text-muted-foreground",
+        className
+      )}
+      {...props}
+    />
   ),
   li: ({ className, ...props }: ComponentProps<"li">) => (
-    <li className={cn("leading-7 pl-1.5", className)} {...props} />
+    <li className={cn("pl-1.5 leading-relaxed", className)} {...props} />
   ),
   blockquote: ({ className, ...props }: ComponentProps<"blockquote">) => (
     <blockquote
       className={cn(
-        "my-6 rounded-r-lg border-l-2 border-brand/60 bg-muted/40 py-3 pl-5 pr-4 text-foreground/90 italic",
+        "my-6 max-w-prose rounded-r-lg border-l-2 border-brand/60 bg-muted/40 py-3 pr-4 pl-5 text-foreground/90 italic",
         className
       )}
       {...props}
@@ -77,7 +95,7 @@ const mdxComponents = {
   code: ({ className, ...props }: ComponentProps<"code">) => (
     <code
       className={cn(
-        "rounded-md bg-muted px-[0.4rem] py-[0.2rem] font-mono text-[0.85em] text-foreground",
+        "rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground",
         className
       )}
       {...props}
@@ -87,7 +105,6 @@ const mdxComponents = {
     <pre
       className={cn(
         "my-6 overflow-x-auto rounded-xl border bg-muted/60 p-4 font-mono text-sm leading-relaxed",
-        // A fenced block's <code> must not get the inline-code chip styles.
         "[&>code]:rounded-none [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[1em]",
         className
       )}
@@ -106,17 +123,23 @@ const mdxComponents = {
     </div>
   ),
   th: ({ className, ...props }: ComponentProps<"th">) => (
-    <th className={cn("border-b px-2 py-2 text-left font-semibold sm:px-4", className)} {...props} />
+    <th
+      className={cn("border-b px-2 py-2 text-left font-semibold sm:px-4", className)}
+      {...props}
+    />
   ),
   td: ({ className, ...props }: ComponentProps<"td">) => (
-    <td className={cn("border-b px-2 py-2 text-muted-foreground sm:px-4", className)} {...props} />
+    <td
+      className={cn("border-b px-2 py-2 text-muted-foreground sm:px-4", className)}
+      {...props}
+    />
   ),
 };
 
 export async function MdxContent({ source }: { source: string }) {
   const { content } = await compileMDX({
     source,
-    components: mdxComponents,
+    components: MDX_COMPONENTS,
     options: {
       mdxOptions: {
         remarkPlugins: [remarkGfm],

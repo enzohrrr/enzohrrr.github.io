@@ -7,21 +7,17 @@ import matter from "gray-matter";
 import { z } from "zod";
 
 import { getProductBySlug } from "./projects";
+import { describeSchemaIssues } from "./validation";
 
-/**
- * Product documentation: `content/docs/<slug>.mdx`, where `<slug>` is the
- * product's own slug, served at `/products/<slug>/docs/`. That URL is printed
- * in plugin descriptors and Fab listings, so a slug must never change once
- * published.
- */
+const DOCS_DIRECTORY = path.join(process.cwd(), "content", "docs");
+const MDX_EXTENSION = ".mdx";
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+
 const docFrontmatterSchema = z.object({
   title: z.string().min(1),
-  /** One-line description: lead paragraph and meta description. */
   summary: z.string().min(1),
-  /** Version and support line, e.g. "Version 1.0 · Unreal Engine 5.8". */
   version: z.string().min(1),
   updated: z.coerce.date(),
-  /** Fab listing of the product, once it is live. */
   fab: z.string().url().optional(),
   image: z
     .object({
@@ -34,59 +30,62 @@ const docFrontmatterSchema = z.object({
 });
 
 export type Doc = z.infer<typeof docFrontmatterSchema> & {
-  /** Same slug as the product it documents. */
   slug: string;
-  /** Site path of the page, e.g. "/products/<slug>/docs". */
   href: string;
   body: string;
 };
 
-const DOCS_DIR = path.join(process.cwd(), "content", "docs");
-
 let cachedDocs: Doc[] | null = null;
 
-function readDocFile(fileName: string): Doc {
-  const slug = fileName.slice(0, -".mdx".length);
-  const raw = fs.readFileSync(path.join(DOCS_DIR, fileName), "utf8");
-  const { data, content } = matter(raw);
+function isDocFile(fileName: string): boolean {
+  const isHidden = fileName.startsWith("_") || fileName.startsWith(".");
 
-  const parsed = docFrontmatterSchema.safeParse(data);
+  return fileName.endsWith(MDX_EXTENSION) && !isHidden;
+}
+
+function readDoc(fileName: string): Doc {
+  const slug = fileName.slice(0, -MDX_EXTENSION.length);
+  const { data: rawFrontmatter, content: body } = matter(
+    fs.readFileSync(path.join(DOCS_DIRECTORY, fileName), "utf8")
+  );
+
+  const parsed = docFrontmatterSchema.safeParse(rawFrontmatter);
   if (!parsed.success) {
-    const issues = parsed.error.issues
-      .map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`)
-      .join("\n");
-    throw new Error(`Invalid doc frontmatter in "content/docs/${fileName}":\n${issues}`);
+    throw new Error(
+      `Invalid doc frontmatter in "content/docs/${fileName}":\n${describeSchemaIssues(parsed.error)}`
+    );
   }
+
   if (!getProductBySlug(slug)) {
     throw new Error(
       `"content/docs/${fileName}" has no product: add "content/products/${fileName}".`
     );
   }
 
-  return { ...parsed.data, slug, href: `/products/${slug}/docs`, body: content };
+  return { ...parsed.data, slug, href: `/products/${slug}/docs`, body };
 }
 
-function loadAllDocs(): Doc[] {
-  // Cached per build; read on every request in development so edits show.
-  if (cachedDocs && process.env.NODE_ENV === "production") return cachedDocs;
-  cachedDocs = fs.existsSync(DOCS_DIR)
-    ? fs
-        .readdirSync(DOCS_DIR)
-        .filter((f) => f.endsWith(".mdx") && !f.startsWith("_") && !f.startsWith("."))
-        .map(readDocFile)
-        .sort((a, b) => a.title.localeCompare(b.title))
-    : [];
-  return cachedDocs;
+function readAllDocs(): Doc[] {
+  if (!fs.existsSync(DOCS_DIRECTORY)) return [];
+
+  return fs
+    .readdirSync(DOCS_DIRECTORY)
+    .filter(isDocFile)
+    .map(readDoc)
+    .sort((first, second) => first.title.localeCompare(second.title));
 }
 
 export function getAllDocs(): Doc[] {
-  return loadAllDocs();
+  if (cachedDocs && IS_PRODUCTION) return cachedDocs;
+
+  cachedDocs = readAllDocs();
+  return cachedDocs;
 }
 
 export function getDocSlugs(): string[] {
-  return loadAllDocs().map((doc) => doc.slug);
+  return getAllDocs().map((doc) => doc.slug);
 }
 
 export function getDocBySlug(slug: string): Doc | null {
-  return loadAllDocs().find((doc) => doc.slug === slug) ?? null;
+  return getAllDocs().find((doc) => doc.slug === slug) ?? null;
 }

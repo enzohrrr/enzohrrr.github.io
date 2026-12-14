@@ -11,19 +11,23 @@ import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { siteConfig } from "@/lib/site-config";
+import { NAVIGATION_ITEMS } from "@/data/navigation";
+import { isNavigationItemActive } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 export function MobileNav() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const closeMenu = () => setIsOpen(false);
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button
           variant="ghost"
@@ -34,28 +38,29 @@ export function MobileNav() {
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>
+
       <SheetContent side="right" className="w-72">
         <SheetHeader>
           <SheetTitle>
             <Logo />
           </SheetTitle>
+          <SheetDescription className="sr-only">Site navigation</SheetDescription>
         </SheetHeader>
+
         <nav aria-label="Mobile" className="px-2">
           <ul className="flex flex-col gap-1">
-            {siteConfig.nav.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
+            {NAVIGATION_ITEMS.map((item) => {
+              const isActive = isNavigationItemActive(pathname, item.href);
+
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={active ? "page" : undefined}
+                    onClick={closeMenu}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "block rounded-md px-3 py-2.5 text-base transition-colors",
-                      active
+                      isActive
                         ? "bg-muted font-medium text-foreground"
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     )}
@@ -67,6 +72,7 @@ export function MobileNav() {
             })}
           </ul>
         </nav>
+
         <div className="mt-auto p-4">
           <SocialLinks />
         </div>

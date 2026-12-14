@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Send } from "lucide-react";
-import { useTransition } from "react";
+import { useTransition, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -10,15 +10,80 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { SITE } from "@/data/site";
 import { contactSchema, type ContactFormValues } from "@/lib/contact-schema";
-import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
-/** Public Web3Forms access key (safe to expose — keys are public by design). */
-const ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+type VisibleFieldName = "name" | "email" | "subject" | "message";
+
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+
+const SUCCESS_MESSAGE = "Thanks! Your message has been sent.";
+const FAILURE_MESSAGE = "Something went wrong. Please try again.";
+const NOT_CONFIGURED_MESSAGE = `Email isn't configured yet. Please reach me at ${SITE.email}.`;
+
+const EMPTY_FORM_VALUES: ContactFormValues = {
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+  company: "",
+};
+
+function getErrorId(fieldName: VisibleFieldName): string {
+  return `${fieldName}-error`;
+}
+
+async function sendMessage(values: ContactFormValues): Promise<boolean> {
+  const response = await fetch(WEB3FORMS_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      access_key: WEB3FORMS_ACCESS_KEY,
+      name: values.name,
+      email: values.email,
+      subject: `[Portfolio] ${values.subject}`,
+      message: values.message,
+      from_name: "Portfolio Contact",
+    }),
+  });
+
+  const result: { success?: boolean } = await response.json();
+  return Boolean(result.success);
+}
+
+function Field({
+  name,
+  label,
+  error,
+  children,
+}: {
+  name: VisibleFieldName;
+  label: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <Label htmlFor={name}>{label}</Label>
+      <div className="mt-2">{children}</div>
+      <p
+        id={getErrorId(name)}
+        role={error ? "alert" : undefined}
+        className={cn(
+          "mt-1 min-h-5 text-sm text-destructive transition-opacity",
+          error ? "opacity-100" : "opacity-0"
+        )}
+      >
+        {error}
+      </p>
+    </div>
+  );
+}
 
 export function ContactForm() {
-  const [isPending, startTransition] = useTransition();
+  const [isSending, startSending] = useTransition();
   const {
     register,
     handleSubmit,
@@ -26,120 +91,85 @@ export function ContactForm() {
     formState: { errors },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { name: "", email: "", subject: "", message: "", company: "" },
+    defaultValues: EMPTY_FORM_VALUES,
   });
 
-  const onSubmit = (values: ContactFormValues) => {
-    // Honeypot hit — silently succeed.
-    if (values.company) {
-      reset();
-      toast.success("Thanks! Your message has been sent.");
+  const getFieldProps = (name: VisibleFieldName) => ({
+    id: name,
+    "aria-invalid": Boolean(errors[name]),
+    "aria-describedby": getErrorId(name),
+    ...register(name),
+  });
+
+  const confirmSent = () => {
+    toast.success(SUCCESS_MESSAGE);
+    reset();
+  };
+
+  const submitMessage = (values: ContactFormValues) => {
+    const isSpam = Boolean(values.company);
+    if (isSpam) return confirmSent();
+
+    if (!WEB3FORMS_ACCESS_KEY) {
+      toast.error(NOT_CONFIGURED_MESSAGE);
       return;
     }
 
-    if (!ACCESS_KEY) {
-      toast.error(`Email isn't configured yet. Please reach me at ${siteConfig.email}.`);
-      return;
-    }
+    startSending(async () => {
+      const isSent = await sendMessage(values).catch(() => false);
 
-    startTransition(async () => {
-      try {
-        const res = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            access_key: ACCESS_KEY,
-            name: values.name,
-            email: values.email,
-            subject: `[Portfolio] ${values.subject}`,
-            message: values.message,
-            from_name: "Portfolio Contact",
-          }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          toast.success("Thanks! Your message has been sent.");
-          reset();
-        } else {
-          toast.error("Something went wrong. Please try again.");
-        }
-      } catch {
-        toast.error("Something went wrong. Please try again.");
-      }
+      if (isSent) confirmSent();
+      else toast.error(FAILURE_MESSAGE);
     });
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-      {/* Honeypot field, hidden from real users. */}
-      <div className="absolute left-[-9999px]" aria-hidden>
+    <form onSubmit={handleSubmit(submitMessage)} className="space-y-1" noValidate>
+      <div className="sr-only" aria-hidden>
         <Label htmlFor="company">Company</Label>
-        <Input id="company" tabIndex={-1} autoComplete="off" {...register("company")} />
+        <Input
+          id="company"
+          tabIndex={-1}
+          autoComplete="off"
+          {...register("company")}
+        />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="name" label="Name" error={errors.name?.message}>
-          <Input id="name" placeholder="Jane Doe" {...register("name")} />
-        </Field>
-        <Field id="email" label="Email" error={errors.email?.message}>
+      <div className="grid gap-x-5 gap-y-1 sm:grid-cols-2">
+        <Field name="name" label="Name" error={errors.name?.message}>
           <Input
-            id="email"
+            placeholder="Jane Doe"
+            autoComplete="name"
+            {...getFieldProps("name")}
+          />
+        </Field>
+
+        <Field name="email" label="Email" error={errors.email?.message}>
+          <Input
             type="email"
             placeholder="jane@studio.com"
-            {...register("email")}
+            autoComplete="email"
+            {...getFieldProps("email")}
           />
         </Field>
       </div>
 
-      <Field id="subject" label="Subject" error={errors.subject?.message}>
-        <Input
-          id="subject"
-          placeholder="Let's work together"
-          {...register("subject")}
-        />
+      <Field name="subject" label="Subject" error={errors.subject?.message}>
+        <Input placeholder="Let's work together" {...getFieldProps("subject")} />
       </Field>
 
-      <Field id="message" label="Message" error={errors.message?.message}>
+      <Field name="message" label="Message" error={errors.message?.message}>
         <Textarea
-          id="message"
           rows={6}
           placeholder="Tell me about your project, team, or role…"
-          {...register("message")}
+          {...getFieldProps("message")}
         />
       </Field>
 
-      <Button type="submit" size="lg" disabled={isPending}>
+      <Button type="submit" size="lg" disabled={isSending}>
         <Send className="size-4" />
-        {isPending ? "Sending…" : "Send message"}
+        {isSending ? "Sending…" : "Send message"}
       </Button>
     </form>
-  );
-}
-
-function Field({
-  id,
-  label,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      <p
-        className={cn(
-          "text-sm text-destructive transition-opacity",
-          error ? "opacity-100" : "opacity-0"
-        )}
-        role={error ? "alert" : undefined}
-      >
-        {error ?? " "}
-      </p>
-    </div>
   );
 }

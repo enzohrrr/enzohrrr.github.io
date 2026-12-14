@@ -35,6 +35,10 @@ export default async function ProjectPage({ params }: PageProps) {
   const project = getProjectBySlug(slug);
   if (!project) notFound();
 
-  const { prev, next } = getAdjacentProjects(slug);
-  return <ProjectDetail project={project} prev={prev} next={next} />;
+  return (
+    <ProjectDetail
+      project={project}
+      adjacentProjects={getAdjacentProjects(slug)}
+    />
+  );
 }

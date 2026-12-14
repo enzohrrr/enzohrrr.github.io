@@ -1,11 +1,5 @@
 import type { SVGProps } from "react";
 
-/**
- * Brand glyphs (GitHub, LinkedIn, Fab). lucide-react v1 removed brand/logo icons,
- * so these are provided as small inline SVGs that accept standard SVG props
- * (className, etc.) and inherit `currentColor`.
- */
-
 export function GithubIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -34,7 +28,6 @@ export function LinkedinIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Fab logo, from `Engine/Plugins/Fab/Resources/FabLogo.svg` in Unreal Engine. */
 export function FabIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
